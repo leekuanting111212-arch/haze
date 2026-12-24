@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAZE 菜單後台</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#070709;color:#eee}
+  header{position:sticky;top:0;background:#101014;border-bottom:1px solid #ff1e3855;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:10}
+  h1{font-size:18px;margin:0;letter-spacing:.15em} .sp{flex:1}
+  button{background:#1c1c22;color:#eee;border:1px solid #ffffff33;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+  button.primary{background:#e60023;border-color:#e60023;font-weight:700}
+  button.danger{color:#ff8095} button:disabled{opacity:.5}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .card{background:#14141a;border:1px solid #ffffff1f;border-radius:12px;padding:14px;margin-bottom:12px}
+  label{display:block;font-size:12px;color:#aaa;margin:8px 0 3px}
+  input[type=text],input[type=email],input[type=password],textarea,select{width:100%;background:#0c0c10;color:#eee;border:1px solid #ffffff2a;border-radius:8px;padding:9px;font-size:15px}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .sec-title{font-size:17px;font-weight:700;margin:22px 0 8px;color:#ffb3bc}
+  .sub-title{font-size:15px;font-weight:600;margin:16px 0 6px;color:#fcd34d}
+  .item-head{display:flex;align-items:center;gap:8px}
+  .item-head b{flex:1;font-size:15px}
+  .chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#eee}
+  .chk input{width:18px;height:18px}
+  #msg{font-size:14px;color:#9be29b} #err{font-size:14px;color:#ff8095;white-space:pre-wrap}
+  .hint{color:#999;font-size:13px;line-height:1.6}
+  details summary{cursor:pointer;color:#bbb;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>HAZE 菜單後台</h1><span id="who" class="hint"></span><div class="sp"></div>
+  <span id="msg"></span><span id="err"></span>
+  <button id="saveBtn" class="primary" style="display:none">儲存並發布</button>
+  <button id="logoutBtn" style="display:none">登出</button>
+</header>
+<main>
+  <div id="loginBox" class="card" style="max-width:420px;margin:40px auto">
+    <h2 style="margin-top:0">店員登入</h2>
+    <label>Email</label><input id="email" type="email" autocomplete="username">
+    <label>密碼</label><input id="password" type="password" autocomplete="current-password">
+    <p><button id="loginBtn" class="primary" style="width:100%">登入</button></p>
+    <p class="hint">帳號由店長在 Supabase 建立。忘記密碼請聯絡店長重設。</p>
+  </div>
+  <div id="app" style="display:none"></div>
+</main>
+<script>
+const SUPABASE_URL = "https://zgplnntlwvrylsmuknmn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0y55tAkADHyQFJccDHbdFQ_XHz5WM5o";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let doc = null, user = null;
+const $ = id => document.getElementById(id);
+function setMsg(t){ $("msg").textContent=t||""; }
+function setErr(t){ $("err").textContent=t||""; }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function tri(v){ if(v&&typeof v==="object") return {zh:v.zh||"",en:v.en||"",th:v.th||""}; return {zh:v||"",en:"",th:""}; }
+
+async function checkSession(){
+  const {data} = await sb.auth.getSession();
+  user = data.session?.user || null;
+  $("loginBox").style.display = user ? "none" : "block";
+  $("app").style.display = user ? "block" : "none";
+  $("saveBtn").style.display = user ? "" : "none";
+  $("logoutBtn").style.display = user ? "" : "none";
+  $("who").textContent = user ? user.email : "";
+  if(user) await loadDoc();
+}
+$("loginBtn").onclick = async () => {
+  setErr(""); setMsg("登入中…");
+  const {error} = await sb.auth.signInWithPassword({email:$("email").value.trim(), password:$("password").value});
+  if(error){ setMsg(""); setErr("登入失敗：" + error.message); return; }
+  setMsg(""); checkSession();
+};
+$("password").addEventListener("keydown", e=>{ if(e.key==="Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function loadDoc(){
+  setMsg("載入菜單中…");
+  const {data, error} = await sb.from("menu_document").select("data,updated_at,updated_by").eq("id",1).single();
+  if(error){ setErr("載入失敗：" + error.message); setMsg(""); return; }
+  doc = data.data;
+  setMsg(data.updated_by ? ("上次更新：" + data.updated_by) : "");
+  render();
+}
+
+function itemEditor(item, list, idx){
+  const name = tri(item.name), desc = tri(item.desc);
+  const el = document.createElement("div"); el.className = "card";
+  el.innerHTML = `
+    <div class="item-head"><b>${esc(name.zh || item.en || "（未命名）")}</b>
+      <button data-a="up">↑</button><button data-a="down">↓</button>
+      <button data-a="del" class="danger">刪除</button></div>
+    <div class="row"><div><label>品名（中文）</label><input type="text" data-f="name_zh" value="${esc(name.zh)}"></div>
+    <div><label>價格</label><input type="text" data-f="price" value="${esc(item.price||"")}" placeholder="$100"></div></div>
+    <label class="chk"><input type="checkbox" data-f="soldOut" ${item.soldOut?"checked":""}> 售完</label>
+    <details><summary>英文 / 泰文 / 描述</summary>
+      <div class="row"><div><label>品名（英文）</label><input type="text" data-f="name_en" value="${esc(name.en)}"></div>
+      <div><label>品名（泰文）</label><input type="text" data-f="name_th" value="${esc(name.th)}"></div></div>
+      <label>英文小字 (en)</label><input type="text" data-f="en" value="${esc(item.en||"")}">
+      <label>描述（中文）</label><input type="text" data-f="desc_zh" value="${esc(desc.zh)}">
+      <div class="row"><div><label>描述（英文）</label><input type="text" data-f="desc_en" value="${esc(desc.en)}"></div>
+      <div><label>描述（泰文）</label><input type="text" data-f="desc_th" value="${esc(desc.th)}"></div></div>
+    </details>`;
+  el.querySelectorAll("[data-f]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const f = inp.dataset.f;
+      if(f==="soldOut"){ item.soldOut = inp.checked; if(!inp.checked) delete item.soldOut; }
+      else if(f==="price"||f==="en"){ item[f] = inp.value; }
+      else{
+        const [k,lang] = f.split("_");
+        if(!item[k] || typeof item[k]!=="object") item[k] = tri(item[k]);
+        item[k][lang] = inp.value;
+      }
+      setMsg("有未儲存的變更");
+    });
+  });
+  el.querySelectorAll("[data-a]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const a = btn.dataset.a;
+      if(a==="del"){ if(!confirm("確定刪除這個品項？")) return; list.splice(idx,1); }
+      if(a==="up" && idx>0){ [list[idx-1],list[idx]]=[list[idx],list[idx-1]]; }
+      if(a==="down" && idx<list.length-1){ [list[idx+1],list[idx]]=[list[idx],list[idx+1]]; }
+      setMsg("有未儲存的變更"); render();
+    };
+  });
+  return el;
+}
+
+function renderList(container, list){
+  (list||[]).forEach((item,i)=> container.appendChild(itemEditor(item, list, i)));
+  const add = document.createElement("button");
+  add.textContent = "＋ 新增品項";
+  add.onclick = ()=>{ list.push({name:{zh:"新品項",en:"",th:""},en:"",price:"$0"}); setMsg("有未儲存的變更"); render(); };
+  container.appendChild(add);
+}
+
+function render(){
+  const app = $("app"); app.innerHTML = "";
+  const promo = document.createElement("div"); promo.className="card";
+  promo.innerHTML = `<b>活動橫幅與特效</b>
+    <label class="chk"><input type="checkbox" id="showPromo" ${doc.showPromo?"checked":""}> 顯示活動橫幅</label>
+    <label class="chk"><input type="checkbox" id="showSnow" ${doc.showSnow?"checked":""}> 飄雪特效</label>
+    <label class="chk"><input type="checkbox" id="showXmas" ${doc.showXmas?"checked":""}> 聖誕裝飾</label>
+    <label>橫幅文字（中文）</label><textarea id="promoZh" rows="2">${esc(doc.uiText?.zh?.promoText||"")}</textarea>
+    <label>橫幅文字（英文）</label><textarea id="promoEn" rows="2">${esc(doc.uiText?.en?.promoText||"")}</textarea>
+    <label>橫幅文字（泰文）</label><textarea id="promoTh" rows="2">${esc(doc.uiText?.th?.promoText||"")}</textarea>`;
+  app.appendChild(promo);
+  promo.querySelectorAll("input,textarea").forEach(el=> el.addEventListener("input", ()=>{
+    doc.showPromo = promo.querySelector("#showPromo").checked;
+    doc.showSnow = promo.querySelector("#showSnow").checked;
+    doc.showXmas = promo.querySelector("#showXmas").checked;
+    doc.uiText.zh.promoText = promo.querySelector("#promoZh").value;
+    doc.uiText.en.promoText = promo.querySelector("#promoEn").value;
+    doc.uiText.th.promoText = promo.querySelector("#promoTh").value;
+    setMsg("有未儲存的變更");
+  }));
+
+  (doc.menuData||[]).forEach(sec=>{
+    const h = document.createElement("div"); h.className="sec-title";
+    h.textContent = (sec.tab?.zh||sec.id||"分類") + (sec.type==="notice" ? "（須知內容請聯絡店長修改）" : "");
+    app.appendChild(h);
+    if(sec.type==="notice") return;
+    if(Array.isArray(sec.items) && sec.items.length) renderList(app, sec.items);
+    (sec.subsections||sec.groups||[]).forEach(sub=>{
+      const sh = document.createElement("div"); sh.className="sub-title";
+      sh.textContent = sub.subTitle?.zh || sub.title?.zh || sub.name?.zh || sub.titleEn || "子分類";
+      app.appendChild(sh);
+      if(!Array.isArray(sub.items)) sub.items=[];
+      renderList(app, sub.items);
+    });
+    if((!sec.items||!sec.items.length) && !(sec.subsections||sec.groups||[]).length){
+      if(!Array.isArray(sec.items)) sec.items=[];
+      renderList(app, sec.items);
+    }
+  });
+  const tip = document.createElement("p"); tip.className="hint";
+  tip.textContent = "改完記得按右上角「儲存並發布」，客人重新整理菜單頁就會看到新版。";
+  app.appendChild(tip);
+}
+
+$("saveBtn").onclick = async () => {
+  if(!doc) return;
+  $("saveBtn").disabled = true; setErr(""); setMsg("儲存中…");
+  const {error} = await sb.from("menu_document")
+    .update({data: doc, updated_at: new Date().toISOString(), updated_by: user.email})
+    .eq("id", 1);
+  $("saveBtn").disabled = false;
+  if(error){ setMsg(""); setErr("儲存失敗：" + error.message); return; }
+  setMsg("已儲存並發布 ✓ " + new Date().toLocaleTimeString());
+};
+checkSession();
+</script>
+</body>
+</html>

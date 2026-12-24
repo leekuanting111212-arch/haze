@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HAZE | Waterpipe & Cocktail Lounge Menu</title>
+  <title>HAZE | Waterpipe &amp; Cocktail Lounge Menu</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Orbitron (Futuristic Header) & Chakra Petch & Noto Sans TC -->
+  <!-- Google Fonts: Orbitron, Chakra Petch, Noto Sans TC & Noto Sans Thai -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Orbitron:wght@600;700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap"
     rel="stylesheet"
   />
 
@@ -31,8 +31,8 @@
           },
           fontFamily: {
             display: ['Orbitron', 'Chakra Petch', 'sans-serif'],
-            tech: ['Chakra Petch', 'Noto Sans TC', 'sans-serif'],
-            sans: ['Noto Sans TC', 'sans-serif'],
+            tech: ['Chakra Petch', 'Noto Sans TC', 'Noto Sans Thai', 'sans-serif'],
+            sans: ['Noto Sans TC', 'Noto Sans Thai', 'sans-serif'],
           }
         }
       }
@@ -54,9 +54,17 @@
 
     body {
       background-color: var(--bg-dark);
-      font-family: 'Noto Sans TC', sans-serif;
+      font-family: 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
       overflow-x: hidden;
       min-height: 100vh;
+    }
+
+    body.lang-th {
+      font-family: 'Noto Sans Thai', 'Noto Sans TC', sans-serif;
+    }
+
+    body.lang-en {
+      font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
     }
 
     /* Ambient cyberpunk diagonal lines & red glow background */
@@ -145,6 +153,30 @@
     .pulse-dot {
       animation: redPulse 1.8s infinite ease-in-out;
     }
+
+    /* Subtle Xmas Hat float */
+    @keyframes hatFloat {
+      0%, 100% { transform: rotate(-18deg) translateY(0); }
+      50% { transform: rotate(-15deg) translateY(-2px); }
+    }
+    .xmas-hat {
+      animation: hatFloat 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 30, 56, 0.6));
+    }
+
+    /* Custom Cyberpunk Language Select */
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ff1e38' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 0.85rem;
+    }
+    .lang-select option {
+      background-color: #101014;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body class="text-white antialiased selection:bg-haze-red selection:text-white">
@@ -152,22 +184,46 @@
   <!-- Background Atmosphere -->
   <div class="cyber-bg"></div>
   <div class="cyber-lines"></div>
+  <!-- Optional Christmas Snowfall Overlay (Controlled via SHOW_SNOW in script) -->
+  <canvas id="snow-canvas" class="pointer-events-none fixed inset-0 z-20"></canvas>
 
   <!-- Main Container (Mobile-first centered layout) -->
   <div class="relative mx-auto w-full max-w-2xl px-4 pb-16">
 
+    <!-- Top Utility Bar with Language Switcher -->
+    <div class="flex items-center justify-between pt-4 pb-1">
+      <div class="flex items-center gap-1.5 font-tech text-[10px] tracking-[0.22em] text-zinc-500">
+        <span class="h-1.5 w-1.5 rotate-45 bg-haze-red/80"></span>
+        <span>DIGITAL MENU</span>
+      </div>
+      <div class="relative z-40">
+        <label for="lang-switcher" class="sr-only">Language / 語言 / ภาษา</label>
+        <div class="flex items-center rounded-full border border-haze-red/40 bg-[#121216]/90 backdrop-blur-md shadow-[0_0_12px_rgba(255,30,56,0.18)] transition focus-within:border-haze-red hover:border-haze-red/70">
+          <svg class="ml-2.5 h-3.5 w-3.5 shrink-0 text-haze-red" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+          </svg>
+          <select
+            id="lang-switcher"
+            class="lang-select cursor-pointer bg-transparent py-1.5 pl-1.5 pr-7 font-tech text-xs font-semibold tracking-wide text-zinc-100 focus:outline-none"
+          >
+            <option value="zh">繁體中文</option>
+            <option value="en">English</option>
+            <option value="th">ภาษาไทย</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
     <!-- Optional Promo Banner (Controlled via SHOW_PROMO in script) -->
-    <div id="promo-banner" class="hidden pt-4">
+    <div id="promo-banner" class="hidden pt-3">
       <div class="relative overflow-hidden rounded-xl border border-haze-red/50 bg-gradient-to-r from-[#21070b]/95 via-[#16080b]/95 to-[#21070b]/95 p-3.5 neon-border-red">
         <div class="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-haze-red/20 blur-2xl"></div>
         <div class="flex items-start gap-3">
-          <div class="mt-1 flex h-2.5 w-2.5 shrink-0 items-center justify-center">
-            <span class="pulse-dot inline-block h-2.5 w-2.5 rounded-full bg-haze-red shadow-[0_0_8px_#ff1e38]"></span>
+          <div class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-sm xmas-deco" aria-hidden="true">
+            🎄
           </div>
           <div class="flex-1 text-xs leading-relaxed text-zinc-200 sm:text-sm">
-            <span class="mr-1.5 inline-block rounded bg-haze-red/20 px-1.5 py-0.5 font-tech text-[10px] font-bold tracking-wider text-haze-red border border-haze-red/40">
-              聖誕/跨年限定
-            </span>
+            <span id="promo-badge" class="mr-1.5 inline-block rounded bg-haze-red/20 px-1.5 py-0.5 font-tech text-[10px] font-bold tracking-wider text-haze-red border border-haze-red/40"></span>
             <span id="promo-text"></span>
           </div>
         </div>
@@ -176,26 +232,46 @@
 
     <!-- Header -->
     <header class="relative flex flex-col items-center justify-center py-8 text-center">
-      <!-- Subtle top geometric diamond line -->
-      <div class="mb-3 flex items-center gap-2 opacity-80">
+      <!-- Subtle top geometric diamond line with Xmas sparkle -->
+      <div class="mb-3 flex items-center gap-2 opacity-85">
         <span class="h-[1px] w-8 bg-gradient-to-r from-transparent to-haze-red"></span>
+        <span class="xmas-deco text-[10px] text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.8)]">✦</span>
         <span class="h-2 w-2 rotate-45 border border-haze-red bg-haze-red/30"></span>
+        <span class="xmas-deco text-[10px] text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.8)]">✦</span>
         <span class="h-[1px] w-8 bg-gradient-to-l from-transparent to-haze-red"></span>
       </div>
 
-      <h1 class="font-display text-5xl font-extrabold tracking-[0.22em] text-white neon-logo sm:text-6xl pl-[0.22em]">
-        HA<span class="text-haze-red">Z</span>E
-      </h1>
-      <p class="mt-2 font-tech text-[11px] font-medium tracking-[0.28em] text-zinc-400 sm:text-xs">
+      <div class="relative inline-block">
+        <!-- Cyberpunk Neon Santa Hat (Controlled via SHOW_XMAS in script) -->
+        <svg
+          class="xmas-hat xmas-deco pointer-events-none absolute -top-7 -left-5 h-10 w-10 sm:-top-8 sm:-left-6 sm:h-12 sm:w-12"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path d="M12 42 C16 20, 32 10, 46 18 C52 21, 56 28, 56 32 L49 34 C46 28, 42 25, 36 25 C28 25, 22 32, 20 42 Z" fill="#ff1e38" fill-opacity="0.92" stroke="#ff6b7d" stroke-width="1.5"/>
+          <rect x="8" y="40" width="38" height="9" rx="4.5" fill="#f8fafc"/>
+          <circle cx="55" cy="34" r="5" fill="#f8fafc"/>
+        </svg>
+
+        <h1 class="font-display text-5xl font-extrabold tracking-[0.22em] text-white neon-logo sm:text-6xl pl-[0.22em]">
+          HA<span class="text-haze-red">Z</span>E
+        </h1>
+      </div>
+
+      <p id="header-subtitle" class="mt-2 font-tech text-[11px] font-medium tracking-[0.28em] text-zinc-400 sm:text-xs">
         WATERPIPE &amp; COCKTAIL LOUNGE • TAICHUNG
       </p>
-      <p class="mt-2 text-[11px] text-zinc-500">
-        瀏覽完畢後，請直接向服務人員點餐
+      <p id="header-xmas-tagline" class="xmas-deco mt-1.5 font-tech text-[10px] font-semibold tracking-[0.24em] text-amber-300/90 drop-shadow-[0_0_8px_rgba(252,211,77,0.45)]">
+        ✦ MERRY XMAS &amp; HAPPY NEW YEAR ✦
       </p>
+      <p id="header-instruction" class="mt-2 text-xs text-zinc-400"></p>
     </header>
 
     <!-- Sticky Category Navigation -->
     <nav
+      id="category-nav-wrapper"
       aria-label="菜單分類"
       class="sticky top-0 z-30 -mx-4 mb-6 border-y border-white/10 bg-[#070709]/88 px-4 py-3 backdrop-blur-xl"
     >
@@ -214,371 +290,496 @@
       <div class="font-display text-lg font-bold tracking-[0.28em] text-white/80 pl-[0.28em]">
         HA<span class="text-haze-red">Z</span>E
       </div>
-      <p class="mt-1.5 text-[11px] tracking-wider text-zinc-500">
-        未滿 18 歲請勿飲酒 • 禁止酒駕 • 安全誠無價
-      </p>
+      <p id="footer-warning" class="mt-1.5 text-[11px] tracking-wider text-zinc-500"></p>
       <p class="mt-1 text-[10px] tracking-widest text-zinc-600">
         @haze_bar • TAICHUNG
       </p>
-
-      <!-- Subtle Edit / Guide Toggle Button -->
-      <div class="mt-6 flex justify-center">
-        <button
-          id="open-guide-btn"
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[11px] font-medium text-zinc-400 transition hover:border-haze-red/50 hover:text-white active:scale-95"
-        >
-          <svg class="h-3.5 w-3.5 text-haze-red" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-          <span>編輯模式 / 管理說明</span>
-        </button>
-      </div>
     </footer>
   </div>
 
-  <!-- Owner Edit Instructions Modal -->
-  <div
-    id="guide-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="guide-modal-title"
+  <!-- Floating Back-to-Top Button -->
+  <button
+    id="back-to-top-btn"
+    type="button"
+    aria-label="回到頂端"
+    class="fixed bottom-6 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-haze-red/60 bg-[#101014]/90 text-haze-red shadow-[0_0_16px_rgba(255,30,56,0.35)] backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none translate-y-3 hover:bg-haze-red hover:text-white hover:shadow-[0_0_22px_rgba(255,30,56,0.65)] active:scale-90"
   >
-    <div class="relative w-full max-w-md overflow-hidden rounded-2xl border border-haze-red/40 bg-[#101014] p-5 shadow-[0_0_40px_rgba(255,30,56,0.2)]">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h2 id="guide-modal-title" class="flex items-center gap-2 font-tech text-base font-bold tracking-wider text-white">
-          <span class="inline-block h-2.5 w-2.5 rotate-45 bg-haze-red"></span>
-          <span>菜單管理與修改教學</span>
-        </h2>
-        <button
-          id="close-guide-btn"
-          type="button"
-          class="rounded-full p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white"
-          aria-label="關閉"
-        >
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="mt-4 space-y-3 text-xs leading-relaxed text-zinc-300 sm:text-sm">
-        <p>這份菜單的所有文字與價格都集中在檔案最下方的 <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-haze-red">MENU_DATA</code> 區塊中，以後要改菜單完全不需要動到網頁排版：</p>
-        <ul class="space-y-2 rounded-xl border border-white/10 bg-black/40 p-3.5 text-xs">
-          <li class="flex gap-2">
-            <span class="font-bold text-haze-red">1.</span>
-            <span><strong>修改價格/品名：</strong>直接編輯 <code class="text-zinc-100">name</code>、<code class="text-zinc-100">price</code> 或 <code class="text-zinc-100">desc</code> 欄位文字。</span>
-          </li>
-          <li class="flex gap-2">
-            <span class="font-bold text-haze-red">2.</span>
-            <span><strong>標記售完：</strong>在該品項加上 <code class="text-zinc-100">soldOut: true</code>，畫面會自動加上「售完」標籤並變暗。</span>
-          </li>
-          <li class="flex gap-2">
-            <span class="font-bold text-haze-red">3.</span>
-            <span><strong>開關活動橫幅：</strong>將 <code class="text-zinc-100">SHOW_PROMO</code> 改成 <code class="text-zinc-100">false</code> 即可隱藏頂部聖誕/跨年活動提示。</span>
-          </li>
-          <li class="flex gap-2">
-            <span class="font-bold text-haze-red">4.</span>
-            <span><strong>固定網址：</strong>將此單一 HTML 檔案免費上傳至 GitHub Pages、Netlify 或 Cloudflare Pages，桌上的 QR Code 永遠不用重印！</span>
-          </li>
-        </ul>
-      </div>
-
-      <div class="mt-5 flex justify-end">
-        <button
-          id="confirm-guide-btn"
-          type="button"
-          class="rounded-xl bg-haze-red px-4 py-2 text-xs font-bold tracking-wider text-white shadow-[0_0_15px_rgba(255,30,56,0.4)] transition hover:bg-haze-crimson active:scale-95"
-        >
-          我知道了
-        </button>
-      </div>
-    </div>
-  </div>
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
 
   <!-- =========================================================================
        店內管理員編輯區 (OWNER EDIT SECTION)
-       未來想修改活動橫幅、價格、新增品項或標記售完，只要改這個 <script> 區塊即可！
+       未來想修改預設語言、活動橫幅、飄雪/聖誕裝飾、價格或售完狀態，只要改這個區塊即可！
        ========================================================================= -->
   <script>
-    /**
-     * 1. 活動橫幅設定 (Promo Banner Config)
-     * 想要隱藏活動橫幅時，將 SHOW_PROMO 改為 false
-     */
+    let CURRENT_LANG = 'zh';
     const SHOW_PROMO = true;
-    const PROMO_TEXT = "12/23 – 12/31 聖誕尋寶夜：找到聖誕樹上的 HAZE 貼紙，打卡標記 @haze_bar 免費兌換【聖誕紅酒特調】一杯！";
+    const SHOW_SNOW = true;
+    const SHOW_XMAS = true; // 控制聖誕帽、聖誕樹圖示與金色星芒裝飾
 
-    /**
-     * 2. 完整菜單資料 (MENU_DATA)
-     * 可用欄位說明：
-     * - id: 分類唯一代號 (英文，不可重複)
-     * - tab: 上方滑動分類列顯示的中文名稱
-     * - titleEn: 區塊英文主標題
-     * - titleZh: 區塊中文副標題
-     * - type: "notice" (須知卡片) 或 "menu" (一般餐點/酒水)
-     * - items[].soldOut: 設為 true 時會顯示「售完」標籤
-     * - items[].badge: 選填，例如 "招牌" 或 "NEW"
-     */
+    const UI_TEXT = {
+      zh: {
+        htmlLang: "zh-Hant",
+        pageTitle: "HAZE | Waterpipe & Cocktail Lounge Menu",
+        navAriaLabel: "菜單分類",
+        backToTop: "回到頂端",
+        promoBadge: "聖誕/跨年限定",
+        promoText: "12/23 – 12/31 聖誕尋寶夜：找到聖誕樹上的 HAZE 貼紙，打卡標記 @haze_bar 免費兌換【聖誕紅酒特調】一杯！",
+        headerSubtitle: "WATERPIPE & COCKTAIL LOUNGE • TAICHUNG",
+        headerInstruction: "瀏覽完畢後，請直接向服務人員點餐",
+        footerWarning: "未滿 18 歲請勿飲酒 • 禁止酒駕 • 安全誠無價",
+        soldOut: "售完"
+      },
+      en: {
+        htmlLang: "en",
+        pageTitle: "HAZE | Waterpipe & Cocktail Lounge Menu (EN)",
+        navAriaLabel: "Menu Categories",
+        backToTop: "Back to top",
+        promoBadge: "XMAS / NYE SPECIAL",
+        promoText: "Dec 23 – Dec 31 Christmas Treasure Hunt: Find the HAZE sticker on our Christmas tree, post & tag @haze_bar to claim a complimentary 【Holiday Mulled Wine Cocktail】!",
+        headerSubtitle: "WATERPIPE & COCKTAIL LOUNGE • TAICHUNG",
+        headerInstruction: "Please place your order directly with our staff when ready.",
+        footerWarning: "Must be 18+ to drink • Do not drink and drive • Enjoy responsibly",
+        soldOut: "SOLD OUT"
+      },
+      th: {
+        htmlLang: "th",
+        pageTitle: "HAZE | Waterpipe & Cocktail Lounge Menu (ภาษาไทย)",
+        navAriaLabel: "หมวดหมู่เมนู",
+        backToTop: "กลับขึ้นด้านบน",
+        promoBadge: "พิเศษคริสต์มาส/ปีใหม่",
+        promoText: "12/23 – 12/31 คืนล่าสมบัติคริสต์มาส: หาสติกเกอร์ HAZE บนต้นคริสต์มาส โพสต์เช็กอินแท็ก @haze_bar รับฟรี【ค็อกเทลไวน์แดงคริสต์มาส】1 แก้ว!",
+        headerSubtitle: "WATERPIPE & COCKTAIL LOUNGE • TAICHUNG",
+        headerInstruction: "เมื่อเลือกดูเมนูเสร็จแล้ว กรุณาสั่งกับพนักงานโดยตรง",
+        footerWarning: "ห้ามจำหน่ายสุราแก่ผู้ที่มีอายุต่ำกว่า 18 ปี • เมาไม่ขับ",
+        soldOut: "หมด"
+      }
+    };
+
     const MENU_DATA = [
       {
         id: "notice",
-        tab: "須知",
+        tab: { zh: "須知", en: "Notice", th: "ข้อควรทราบ" },
         titleEn: "NOTICE",
-        titleZh: "注意事項",
+        titleLocal: { zh: "注意事項", en: "HOUSE RULES & NOTICE", th: "ข้อควรทราบ" },
         type: "notice",
         items: [
           {
-            title: "基本須知 BASIC RULES",
+            title: { zh: "基本須知 BASIC RULES", en: "BASIC RULES", th: "กฎระเบียบทั่วไป BASIC RULES" },
             bullets: [
-              { zh: "未滿18歲請勿進入", en: "DO NOT ENTER IF UNDER 18." },
-              { zh: "室內全面禁止吸食紙菸", en: "NO SMOKING CIGARETTES" },
-              { zh: "店外請勿喧嘩", en: "PLEASE DO NOT MAKE NOISE OUTSIDE THE SHOP." },
-              { zh: "本店包廂均酌收 10% 服務費", en: "10% SERVICE CHARGE APPLIES." }
+              {
+                zh: "未滿18歲請勿進入",
+                en: "Must be 18+ to enter. Please do not enter if under 18.",
+                th: "ห้ามผู้ที่มีอายุต่ำกว่า 18 ปีเข้าใช้บริการ"
+              },
+              {
+                zh: "室內全面禁止吸食紙菸",
+                en: "No cigarette smoking indoors.",
+                th: "ห้ามสูบบุหรี่มวนภายในร้านโดยเด็ดขาด"
+              },
+              {
+                zh: "店外請勿喧嘩",
+                en: "Please keep noise down outside the lounge.",
+                th: "กรุณาอย่าส่งเสียงดังบริเวณด้านนอกร้าน"
+              },
+              {
+                zh: "本店包廂均酌收 10% 服務費",
+                en: "A 10% service charge applies to private VIP rooms.",
+                th: "ห้องส่วนตัวคิดค่าบริการ 10%"
+              }
             ]
           },
           {
-            title: "水煙使用注意事項 SHISHA SAFETY NOTICE",
-            zh: "水煙壺屬危險物品，為保障客人安全，請勿自行觸碰或移動水煙，以免燙傷或引發火災。如需協助請洽工作人員。若有損壞，需賠償新台幣 30,000 元。",
-            en: "SHISHA IS CONSIDERED A HAZARDOUS ITEM. FOR YOUR SAFETY, DO NOT TOUCH OR MOVE THE SHISHA AS IT MAY CAUSE BURNS OR FIRE. PLEASE ASK OUR STAFF FOR ASSISTANCE. ANY DAMAGE TO THE SHISHA WILL INCUR A FEE OF NTD 30,000."
+            title: { zh: "水煙使用注意事項 SHISHA SAFETY NOTICE", en: "SHISHA SAFETY NOTICE", th: "ข้อควรระวังในการใช้บารากู่ SHISHA SAFETY NOTICE" },
+            text: {
+              zh: "水煙壺屬危險物品，為保障客人安全，請勿自行觸碰或移動水煙，以免燙傷或引發火災。如需協助請洽工作人員。若有損壞，需賠償新台幣 30,000 元。",
+              en: "Shisha is a hazardous hot item. For your safety, please do not touch or move the shisha to avoid burns or fire hazards. Ask our staff for assistance. Any damage incurs a NTD 30,000 fee.",
+              th: "บารากู่เป็นอุปกรณ์ที่มีความร้อนสูง เพื่อความปลอดภัยของท่าน กรุณาอย่าสัมผัสหรือเคลื่อนย้ายเตาบารากู่ด้วยตนเอง เพื่อป้องกันการลวกหรือไฟไหม้ หากต้องการความช่วยเหลือกรุณาแจ้งพนักงาน หากเกิดความเสียหายจะมีค่าปรับ 30,000 ดอลลาร์ไต้หวัน"
+            }
           },
           {
-            title: "清潔與損壞費用 CLEANING & DAMAGE CHARGES",
-            zh: "若有嘔吐或破壞環境，將酌收新台幣 2,000 元清潔費；若沙發嘔吐或損壞，賠償金為新台幣 15,000 至 30,000 元；吧台損壞則視情況另計。",
-            en: "AN ADDITIONAL NTD 2,000 WILL BE CHARGED FOR VOMIT OR DAMAGE TO THE ENVIRONMENT. SOFA DAMAGE OR VOMITING: NTD 15,000 TO 30,000. BAR DAMAGE WILL BE CHARGED ACCORDINGLY."
+            title: { zh: "清潔與損壞費用 CLEANING & DAMAGE CHARGES", en: "CLEANING & DAMAGE CHARGES", th: "ค่าทำความสะอาดและค่าเสียหาย CLEANING & DAMAGE CHARGES" },
+            text: {
+              zh: "若有嘔吐或破壞環境，將酌收新台幣 2,000 元清潔費；若沙發嘔吐或損壞，賠償金為新台幣 15,000 至 30,000 元；吧台損壞則視情況另計。",
+              en: "Vomiting or environmental damage incurs a NTD 2,000 cleaning fee. Sofa damage or vomiting: NTD 15,000 – 30,000. Bar damage will be assessed and charged accordingly.",
+              th: "หากมีการอาเจียนหรือทำลายสิ่งของภายในร้าน จะคิดค่าทำความสะอาด 2,000 ดอลลาร์ไต้หวัน หากอาเจียนหรือทำให้โซฟาเสียหาย ค่าปรับ 15,000 ถึง 30,000 ดอลลาร์ไต้หวัน หากบาร์เสียหายจะคิดตามความจริง"
+            }
           }
         ]
       },
       {
         id: "shisha",
-        tab: "水煙",
+        tab: { zh: "水煙", en: "Shisha", th: "บารากู่" },
         titleEn: "SHISHA",
-        titleZh: "水煙",
+        titleLocal: { zh: "水煙", en: "WATERPIPE", th: "บารากู่ (Shisha)" },
         type: "menu",
         items: [
           {
-            name: "客製化黑煙膏",
+            name: { zh: "客製化黑煙膏", en: "Customized Black Tobacco", th: "บารากู่ใบยาสูบดำ (สั่งทำพิเศษ)" },
             en: "CUSTOMIZATION BLACK TOBACCO",
             price: "$1,300",
-            desc: "風味：花｜果｜茶｜木｜奶 (FLORAL | FRUIT | TEA | WOOD | MILK)",
+            desc: {
+              zh: "風味：花｜果｜茶｜木｜奶 (FLORAL | FRUIT | TEA | WOOD | MILK)",
+              en: "Flavor profiles: Floral | Fruit | Tea | Wood | Milk",
+              th: "โทนกลิ่น: ดอกไม้｜ผลไม้｜ชา｜ไม้｜นม (FLORAL | FRUIT | TEA | WOOD | MILK)"
+            },
             soldOut: false
           },
           {
-            name: "再續一管",
+            name: { zh: "再續一管", en: "One More Head", th: "เติมหัวบารากู่อีก 1 หัว" },
             en: "ONE MORE",
             price: "$800",
-            desc: "",
+            desc: { zh: "", en: "Additional shisha bowl refill", th: "" },
             soldOut: false
           }
         ]
       },
       {
         id: "signature",
-        tab: "特色調酒",
+        tab: { zh: "特色調酒", en: "Signature", th: "ซิกเนเจอร์" },
         titleEn: "SIGNATURE",
-        titleZh: "特色調酒",
+        titleLocal: { zh: "特色調酒", en: "HOUSE SIGNATURE COCKTAILS", th: "ค็อกเทลซิกเนเจอร์" },
         type: "menu",
         items: [
-          { name: "春 SPRING", price: "$360", desc: "琴酒．綠茶．梅子．紫蘇", soldOut: false },
-          { name: "魅 ALLURE", price: "$360", desc: "伏特加．玫瑰．荔枝．奶蓋", soldOut: false },
-          { name: "霧 HAZE", price: "$360", desc: "紅酒．黑醋栗．白桃．柳橙", badge: "招牌", soldOut: false },
-          { name: "玄 NORI", price: "$420", desc: "威士忌．玄米．爆米花．黑麥", soldOut: false },
-          { name: "凜 FROST", price: "$360", desc: "琴酒．茉莉．葡萄柚．檸檬", soldOut: false },
-          { name: "曜 RADIANCE", price: "$420", desc: "朗姆酒．百香果．鳳梨．椰子", soldOut: false },
-          { name: "清 PURE", price: "$360", desc: "琴酒．茉莉．蘋果．通寧", soldOut: false },
-          { name: "蝕 ECLIPSE", price: "$420", desc: "伏特加．冷萃咖啡．葡萄柚", soldOut: false }
+          { name: { zh: "春 SPRING", en: "SPRING", th: "ชุน (SPRING)" }, price: "$360", desc: { zh: "琴酒．綠茶．梅子．紫蘇", en: "Gin · Green Tea · Plum · Shiso", th: "จิน · ชาเขียว · บ๊วย · ใบชิโซะ" }, soldOut: false },
+          { name: { zh: "魅 ALLURE", en: "ALLURE", th: "เม่ย (ALLURE)" }, price: "$360", desc: { zh: "伏特加．玫瑰．荔枝．奶蓋", en: "Vodka · Rose · Lychee · Milk Foam", th: "วอดก้า · กุหลาบ · ลิ้นจี่ · ครีมชีสโฟม" }, soldOut: false },
+          { name: { zh: "霧 HAZE", en: "HAZE", th: "อู้ (HAZE)" }, price: "$360", desc: { zh: "紅酒．黑醋栗．白桃．柳橙", en: "Red Wine · Cassis · White Peach · Orange", th: "ไวน์แดง · แบล็กเคอร์แรนท์ · พีชขาว · ส้ม" }, badge: { zh: "招牌", en: "SIGNATURE", th: "แนะนำ" }, soldOut: false },
+          { name: { zh: "玄 NORI", en: "NORI", th: "เสวียน (NORI)" }, price: "$420", desc: { zh: "威士忌．玄米．爆米花．黑麥", en: "Whisky · Genmai · Popcorn · Rye", th: "วิสกี้ · ข้าวคั่วเก็นไม · ป๊อปคอร์น · ข้าวไรย์" }, soldOut: false },
+          { name: { zh: "凜 FROST", en: "FROST", th: "หลิน (FROST)" }, price: "$360", desc: { zh: "琴酒．茉莉．葡萄柚．檸檬", en: "Gin · Jasmine · Grapefruit · Lemon", th: "จิน · ดอกมะลิ · เกรปฟรุต · เลมอน" }, soldOut: false },
+          { name: { zh: "曜 RADIANCE", en: "RADIANCE", th: "เหย้า (RADIANCE)" }, price: "$420", desc: { zh: "朗姆酒．百香果．鳳梨．椰子", en: "Rum · Passion Fruit · Pineapple · Coconut", th: "รัม · เสาวรส · สับปะรด · มะพร้าว" }, soldOut: false },
+          { name: { zh: "清 PURE", en: "PURE", th: "ชิง (PURE)" }, price: "$360", desc: { zh: "琴酒．茉莉．蘋果．通寧", en: "Gin · Jasmine · Apple · Tonic", th: "จิน · ดอกมะลิ · แอปเปิ้ล · โทนิค" }, soldOut: false },
+          { name: { zh: "蝕 ECLIPSE", en: "ECLIPSE", th: "สือ (ECLIPSE)" }, price: "$420", desc: { zh: "伏特加．冷萃咖啡．葡萄柚", en: "Vodka · Cold Brew Coffee · Grapefruit", th: "วอดก้า · กาแฟสกัดเย็น · เกรปฟรุต" }, soldOut: false }
         ]
       },
       {
         id: "classic",
-        tab: "經典調酒",
+        tab: { zh: "經典調酒", en: "Classic", th: "คลาสสิก" },
         titleEn: "CLASSIC",
-        titleZh: "經典調酒",
+        titleLocal: { zh: "經典調酒", en: "CLASSIC COCKTAILS", th: "ค็อกเทลคลาสสิก" },
         type: "menu",
         items: [
-          { name: "琴湯尼", en: "GIN TONIC", price: "$350" },
-          { name: "琴費士", en: "GIN FIZZ", price: "$350" },
-          { name: "伏特加萊姆", en: "VODKA LIME", price: "$350" },
-          { name: "高球", en: "HIGH BALL", price: "$350" },
-          { name: "老式雞尾酒", en: "OLD FASHIONED", price: "$350" },
-          { name: "龍舌蘭日出", en: "TEQUILA SUNRISE", price: "$350" },
-          { name: "長島冰茶", en: "LONG ISLAND", price: "$350" },
-          { name: "環遊世界", en: "AROUND THE WORLD", price: "$350" },
-          { name: "加州之戀", en: "CALIFORNIA PUNCH", price: "$350" },
-          { name: "野格炸彈", en: "JÄGER BOMB", price: "$350" },
-          { name: "伏特加紅牛", en: "VODKA REDBULL", price: "$350" }
+          { name: { zh: "琴湯尼", en: "Gin Tonic", th: "จินโทนิค" }, en: "GIN TONIC", price: "$350" },
+          { name: { zh: "琴費士", en: "Gin Fizz", th: "จินฟิซ" }, en: "GIN FIZZ", price: "$350" },
+          { name: { zh: "伏特加萊姆", en: "Vodka Lime", th: "วอดก้าไลม์" }, en: "VODKA LIME", price: "$350" },
+          { name: { zh: "高球", en: "High Ball", th: "ไฮบอล" }, en: "HIGH BALL", price: "$350" },
+          { name: { zh: "老式雞尾酒", en: "Old Fashioned", th: "โอลด์แฟชั่น" }, en: "OLD FASHIONED", price: "$350" },
+          { name: { zh: "龍舌蘭日出", en: "Tequila Sunrise", th: "เตกีล่าซันไรส์" }, en: "TEQUILA SUNRISE", price: "$350" },
+          { name: { zh: "長島冰茶", en: "Long Island Iced Tea", th: "ลองไอส์แลนด์ไอซ์ที" }, en: "LONG ISLAND", price: "$350" },
+          { name: { zh: "環遊世界", en: "Around the World", th: "อะราวด์เดอะเวิลด์" }, en: "AROUND THE WORLD", price: "$350" },
+          { name: { zh: "加州之戀", en: "California Punch", th: "แคลิฟอร์เนียพั้นช์" }, en: "CALIFORNIA PUNCH", price: "$350" },
+          { name: { zh: "野格炸彈", en: "Jäger Bomb", th: "เยเกอร์บอมบ์" }, en: "JÄGER BOMB", price: "$350" },
+          { name: { zh: "伏特加紅牛", en: "Vodka Red Bull", th: "วอดก้าเรดบูล" }, en: "VODKA REDBULL", price: "$350" }
         ]
       },
       {
         id: "champagne",
-        tab: "香檳",
+        tab: { zh: "香檳", en: "Champagne", th: "แชมเปญ" },
         titleEn: "CHAMPAGNE",
-        titleZh: "香檳",
-        note: "香檳開瓶皆贈柳橙汁一壺",
+        titleLocal: { zh: "香檳", en: "SPARKLING & CHAMPAGNE", th: "แชมเปญ" },
+        note: { zh: "香檳開瓶附柳橙汁一壺", en: "Complimentary pitcher of orange juice with champagne bottle", th: "เปิดแชมเปญรับฟรีน้ำส้ม 1 เหยือก" },
         type: "menu",
         items: [
-          { name: "法國酩悅香檳", en: "MOËT", price: "$3,500" },
-          { name: "法國酩悅香檳", en: "MOËT × 3", price: "$10,000" },
-          { name: "法國酩悅香檳", en: "MOËT × 6", price: "$18,000" },
-          { name: "香檳王", en: "DOM PÉRIGNON", price: "$15,800" },
-          { name: "黑桃", en: "ACE", price: "$16,800" }
+          { name: { zh: "法國酩悅香檳", en: "Moët & Chandon", th: "โมเอ็ต แอนด์ ชองดอง" }, en: "MOËT", price: "$3,500" },
+          { name: { zh: "法國酩悅香檳 × 3", en: "Moët & Chandon × 3", th: "โมเอ็ต แอนด์ ชองดอง × 3" }, en: "MOËT × 3", price: "$10,000" },
+          { name: { zh: "法國酩悅香檳 × 6", en: "Moët & Chandon × 6", th: "โมเอ็ต แอนด์ ชองดอง × 6" }, en: "MOËT × 6", price: "$18,000" },
+          { name: { zh: "香檳王", en: "Dom Pérignon", th: "ดอม เปรีญง" }, en: "DOM PÉRIGNON", price: "$15,800" },
+          { name: { zh: "黑桃", en: "Armand de Brignac (Ace of Spades)", th: "อาร์มองด์ เดอ บริญญัค" }, en: "ACE", price: "$16,800" }
         ]
       },
       {
         id: "whisky",
-        tab: "威士忌",
+        tab: { zh: "威士忌", en: "Whisky", th: "วิสกี้" },
         titleEn: "WHISKY",
-        titleZh: "威士忌",
-        note: "威士忌開瓶皆贈礦泉水六罐",
+        titleLocal: { zh: "威士忌", en: "SINGLE MALT SCOTCH WHISKY", th: "วิสกี้" },
+        note: { zh: "威士忌開瓶附 FIJI Water 六瓶", en: "Complimentary 6 bottles of FIJI Water with every bottle", th: "แถม FIJI Water 6 ขวดเมื่อเปิดขวดวิสกี้ทุกขวด" },
         type: "menu",
         items: [
-          { name: "大摩 12 年", en: "DALMORE 12", price: "$400 / $4,000" },
-          { name: "大摩 15 年", en: "DALMORE 15", price: "$6,800" },
-          { name: "大摩 18 年", en: "DALMORE 18", price: "$14,800" },
-          { name: "慕赫 12 年", en: "MORTLACH 12", price: "$400 / $4,000" },
-          { name: "慕赫 16 年", en: "MORTLACH 16", price: "$5,600" },
-          { name: "百富 12 年", en: "BALVENIE 12", price: "$400 / $4,000" },
-          { name: "百富 16 年", en: "BALVENIE 16", price: "$7,500" },
-          { name: "百富 21 年", en: "BALVENIE 21", price: "$12,500" }
+          { name: { zh: "大摩 12 年", en: "The Dalmore 12 YO", th: "ดัลมอร์ 12 ปี" }, en: "DALMORE 12", price: "$400 / $4,000" },
+          { name: { zh: "大摩 15 年", en: "The Dalmore 15 YO", th: "ดัลมอร์ 15 ปี" }, en: "DALMORE 15", price: "$6,800" },
+          { name: { zh: "大摩 18 年", en: "The Dalmore 18 YO", th: "ดัลมอร์ 18 ปี" }, en: "DALMORE 18", price: "$14,800" },
+          { name: { zh: "慕赫 12 年", en: "Mortlach 12 YO", th: "มอร์ทแลค 12 ปี" }, en: "MORTLACH 12", price: "$400 / $4,000" },
+          { name: { zh: "慕赫 16 年", en: "Mortlach 16 YO", th: "มอร์ทแลค 16 ปี" }, en: "MORTLACH 16", price: "$5,600" },
+          { name: { zh: "慕赫 18 年", en: "Mortlach 18 YO", th: "มอร์ทแลค 18 ปี" }, en: "MORTLACH 18", price: "$13,200" },
+          { name: { zh: "百富 12 年", en: "The Balvenie 12 YO", th: "บัลเวนี 12 ปี" }, en: "BALVENIE 12", price: "$400 / $4,000" },
+          { name: { zh: "百富 16 年", en: "The Balvenie 16 YO", th: "บัลเวนี 16 ปี" }, en: "BALVENIE 16", price: "$7,500" },
+          { name: { zh: "百富 21 年", en: "The Balvenie 21 YO", th: "บัลเวนี 21 ปี" }, en: "BALVENIE 21", price: "$12,500" },
+          { name: { zh: "麥卡倫 12 年", en: "The Macallan 12 YO", th: "แมคคัลแลน 12 ปี" }, en: "MACALLAN 12", price: "$5,500" },
+          { name: { zh: "麥卡倫 15 年", en: "The Macallan 15 YO", th: "แมคคัลแลน 15 ปี" }, en: "MACALLAN 15", price: "$9,600" }
         ]
       },
       {
         id: "gin-tequila",
-        tab: "琴酒＆龍舌蘭",
+        tab: { zh: "琴酒＆龍舌蘭", en: "Gin & Tequila", th: "จิน & เตกีล่า" },
         titleEn: "GIN & TEQUILA",
-        titleZh: "琴酒與龍舌蘭",
+        titleLocal: { zh: "琴酒與龍舌蘭", en: "PREMIUM GIN & AGAVE", th: "จินและเตกีล่า" },
         type: "menu",
         groups: [
           {
-            subTitle: "GIN 琴酒",
-            note: "開瓶贈氣泡水或通寧水六罐",
+            subTitle: { zh: "GIN 琴酒", en: "GIN", th: "GIN จิน" },
+            note: { zh: "開瓶附氣泡水或通寧水六罐", en: "Complimentary 6 cans of soda or tonic water", th: "เปิดขวดรับฟรีโซดาหรือโทนิค 6 กระป๋อง" },
             items: [
-              { name: "亨利爵士", en: "HENDRICK'S", price: "$3,500" },
-              { name: "坦奎立 10", en: "TANQUERAY 10", price: "$3,800" }
+              { name: { zh: "亨利爵士", en: "Hendrick's Gin", th: "เฮนดริกส์" }, en: "HENDRICK'S", price: "$3,500" },
+              { name: { zh: "坦奎立 10", en: "Tanqueray No. Ten", th: "แทนเคอเรย์ เทน" }, en: "TANQUERAY 10", price: "$3,800" }
             ]
           },
           {
-            subTitle: "TEQUILA 龍舌蘭",
-            note: "開瓶贈柳橙汁一壺，提供檸檬角",
+            subTitle: { zh: "TEQUILA 龍舌蘭", en: "TEQUILA", th: "TEQUILA เตกีล่า" },
+            note: { zh: "開瓶附柳橙汁一壺，提供檸檬角", en: "Complimentary pitcher of orange juice & lime wedges", th: "เปิดขวดรับฟรีน้ำส้ม 1 เหยือก พร้อมมะนาวหั่นเสี้ยว" },
             items: [
-              { name: "DON JULIO BLANCO", price: "$3,600" },
-              { name: "DON JULIO REPOSADO", price: "$4,200" },
-              { name: "DON JULIO AÑEJO", price: "$4,600" },
-              { name: "DON JULIO 1942", price: "$10,000" }
+              { name: { zh: "DON JULIO BLANCO", en: "Don Julio Blanco", th: "DON JULIO BLANCO" }, price: "$3,600" },
+              { name: { zh: "DON JULIO REPOSADO", en: "Don Julio Reposado", th: "DON JULIO REPOSADO" }, price: "$4,200" },
+              { name: { zh: "DON JULIO AÑEJO", en: "Don Julio Añejo", th: "DON JULIO AÑEJO" }, price: "$4,600" },
+              { name: { zh: "DON JULIO 1942", en: "Don Julio 1942", th: "DON JULIO 1942" }, price: "$10,000" }
             ]
           }
         ]
       },
       {
         id: "spirits-shot",
-        tab: "烈酒＆SHOT",
+        tab: { zh: "烈酒＆SHOT", en: "Spirits & Shot", th: "เหล้า & ช็อต" },
         titleEn: "SPIRITS & SHOT",
-        titleZh: "烈酒與派對 SHOT",
+        titleLocal: { zh: "烈酒與派對 SHOT", en: "BOTTLE SERVICE & SHOTS", th: "เหล้าและช็อต" },
         type: "menu",
         groups: [
           {
-            subTitle: "VODKA 伏特加",
+            subTitle: { zh: "VODKA 伏特加", en: "VODKA", th: "VODKA วอดก้า" },
             items: [
-              { name: "雪樹伏特加", en: "BELVEDERE", price: "$3,000", desc: "開瓶贈柳橙汁一壺或雪碧六罐" }
+              {
+                name: { zh: "雪樹伏特加", en: "Belvedere Vodka", th: "เบลเวเดียร์ วอดก้า" },
+                en: "BELVEDERE",
+                price: "$3,000",
+                desc: { zh: "開瓶附柳橙汁一壺或雪碧六罐", en: "Complimentary pitcher of orange juice or 6 cans of Sprite", th: "เปิดขวดรับฟรีน้ำส้ม 1 เหยือก หรือสไปรท์ 6 กระป๋อง" }
+              }
             ]
           },
           {
-            subTitle: "BRANDY 白蘭地",
+            subTitle: { zh: "BRANDY 白蘭地", en: "BRANDY / COGNAC", th: "BRANDY บรั่นดี" },
             items: [
-              { name: "軒尼詩", en: "HENNESSY V.S.O.P", price: "$350 / $3,600", desc: "開瓶贈礦泉水六罐" }
+              {
+                name: { zh: "軒尼詩", en: "Hennessy V.S.O.P", th: "เฮนเนสซี่" },
+                en: "HENNESSY V.S.O.P",
+                price: "$350 / $3,600",
+                desc: { zh: "開瓶附 FIJI Water 六瓶", en: "Complimentary 6 bottles of FIJI Water with bottle", th: "แถม FIJI Water 6 ขวดเมื่อเปิดขวด" }
+              },
+              {
+                name: { zh: "軒尼詩 X.O", en: "Hennessy X.O", th: "เฮนเนสซี่ X.O" },
+                en: "HENNESSY X.O",
+                price: "$11,800",
+                desc: { zh: "開瓶附 FIJI Water 六瓶", en: "Complimentary 6 bottles of FIJI Water with bottle", th: "แถม FIJI Water 6 ขวดเมื่อเปิดขวด" }
+              }
             ]
           },
           {
-            subTitle: "LIQUEUR 利口酒",
+            subTitle: { zh: "LIQUEUR 利口酒", en: "LIQUEUR", th: "LIQUEUR ลิเคียวร์" },
             items: [
-              { name: "野格", en: "JÄGERMEISTER", price: "$3,600", desc: "開瓶贈紅牛六罐" }
+              {
+                name: { zh: "野格", en: "Jägermeister", th: "เยเกอร์ไมส์เตอร์" },
+                en: "JÄGERMEISTER",
+                price: "$3,600",
+                desc: { zh: "開瓶附紅牛六罐", en: "Complimentary 6 cans of Red Bull", th: "เปิดขวดรับฟรีเรดบูล 6 กระป๋อง" }
+              }
             ]
           },
           {
-            subTitle: "SHOT",
-            note: "龍舌蘭 / 琴酒 / 伏特加特調 / HAZE特調 / 買醉SHOT",
+            subTitle: { zh: "SHOT", en: "PARTY SHOTS", th: "SHOT ช็อต" },
+            note: { zh: "龍舌蘭 / 琴酒 / 伏特加特調 / HAZE特調 / 買醉SHOT", en: "Tequila / Gin / Vodka Mix / HAZE Special / Drunk Shot", th: "เตกีล่า / จิน / วอดก้ามิกซ์ / HAZE ซิกเนเจอร์ / ช็อตเมา" },
             items: [
-              { name: "純 SHOT × 6", price: "$800" },
-              { name: "純 SHOT × 12", price: "$1,500" }
+              { name: { zh: "純 SHOT × 6", en: "Shot Tray × 6", th: "ช็อต × 6" }, price: "$800" },
+              { name: { zh: "純 SHOT × 12", en: "Shot Tray × 12", th: "ช็อต × 12" }, price: "$1,500" }
             ]
           }
         ]
       },
       {
         id: "drink-beer",
-        tab: "軟飲＆啤酒",
+        tab: { zh: "軟飲＆啤酒", en: "Drinks & Beer", th: "เครื่องดื่ม & เบียร์" },
         titleEn: "DRINK & BEER",
-        titleZh: "軟性飲料與啤酒",
+        titleLocal: { zh: "軟性飲料與啤酒", en: "SOFT DRINKS & BEERS", th: "เครื่องดื่มและเบียร์" },
         type: "menu",
         groups: [
           {
-            subTitle: "SOFT DRINK 軟性飲料",
+            subTitle: { zh: "SOFT DRINK 軟性飲料", en: "SOFT DRINKS", th: "SOFT DRINK เครื่องดื่มไม่มีแอลกอฮอล์" },
             items: [
-              { name: "柳橙汁", en: "ORANGE JUICE", price: "$150 | $800" },
-              { name: "蘋果汁", en: "APPLE JUICE", price: "$150 | $800" },
-              { name: "蔓越莓汁", en: "CRANBERRY JUICE", price: "$150 | $800" },
-              { name: "可樂", en: "COLA", price: "$150" },
-              { name: "雪碧", en: "SPRITE", price: "$150" },
-              { name: "氣泡水", en: "SPARKLING WATER", price: "$150" },
-              { name: "斐濟水", en: "FIJI WATER", price: "$100" },
-              { name: "紅牛", en: "RED BULL", price: "$150 | $800" }
+              { name: { zh: "柳橙汁", en: "Orange Juice", th: "น้ำส้ม" }, en: "ORANGE JUICE", price: "$150 | $800" },
+              { name: { zh: "蘋果汁", en: "Apple Juice", th: "น้ำแอปเปิ้ล" }, en: "APPLE JUICE", price: "$150 | $800" },
+              { name: { zh: "蔓越莓汁", en: "Cranberry Juice", th: "น้ำแครนเบอร์รี" }, en: "CRANBERRY JUICE", price: "$150 | $800" },
+              { name: { zh: "可樂", en: "Cola", th: "โค้ก" }, en: "COLA", price: "$150" },
+              { name: { zh: "雪碧", en: "Sprite", th: "สไปรท์" }, en: "SPRITE", price: "$150" },
+              { name: { zh: "氣泡水", en: "Sparkling Water", th: "น้ำแร่โซดา" }, en: "SPARKLING WATER", price: "$150" },
+              { name: { zh: "斐濟水", en: "FIJI Water", th: "น้ำแร่ฟิจิ (FIJI Water)" }, en: "FIJI WATER", price: "$100" },
+              { name: { zh: "紅牛", en: "Red Bull", th: "เรดบูล" }, en: "RED BULL", price: "$150 | $800" }
             ]
           },
           {
-            subTitle: "BEER 啤酒",
+            subTitle: { zh: "BEER 啤酒", en: "BEER", th: "BEER เบียร์" },
             items: [
-              { name: "百威", en: "BUDWEISER", price: "$180 | $900", desc: "平日限定：首購贈脆薯一份" },
-              { name: "18天生啤酒", price: "$200 | $1,000", desc: "平日限定：首購贈脆薯一份" },
-              { name: "海尼根 星銀", price: "$200 | $1,000" }
+              { name: { zh: "百威", en: "Budweiser", th: "บัดไวเซอร์" }, en: "BUDWEISER", price: "$180 | $900" },
+              { name: { zh: "18天生啤酒", en: "Taiwan Beer 18 Days Draft", th: "เบียร์สด 18 วัน (Taiwan Beer 18 Days)" }, price: "$200 | $1,000" },
+              { name: { zh: "海尼根 星銀", en: "Heineken Silver", th: "ไฮเนเก้น ซิลเวอร์" }, en: "HEINEKEN SILVER", price: "$200 | $1,000" }
             ]
           }
         ]
       },
       {
         id: "food",
-        tab: "炸物小點",
+        tab: { zh: "炸物小點", en: "Food", th: "ของทอด" },
         titleEn: "FOOD",
-        titleZh: "炸物小點",
+        titleLocal: { zh: "炸物小點", en: "BAR BITES & PIZZA", th: "ของทอดและของทานเล่น" },
         type: "menu",
         items: [
-          { name: "薯條", en: "FRIES", price: "$220" },
-          { name: "雞塊", en: "CHICKEN NUGGETS", price: "$220" },
-          { name: "雞米花", en: "POPCORN CHICKEN", price: "$220" },
-          { name: "洋蔥圈", en: "ONION RINGS", price: "$220" },
-          { name: "魷米花", en: "SQUID POPCORN", price: "$220" },
-          { name: "檸檬二節翅", en: "CHICKEN WINGS", price: "$220" },
-          { name: "起司牛肉捲", en: "BEEF ROLL", price: "$220" },
-          { name: "炸物拼盤", en: "CHOOSE THREE", price: "$500" },
-          { name: "HAZE PIZZA", price: "$400" }
+          { name: { zh: "薯條", en: "French Fries", th: "เฟรนช์ฟรายส์" }, en: "FRIES", price: "$220" },
+          { name: { zh: "雞塊", en: "Chicken Nuggets", th: "นักเก็ตไก่" }, en: "CHICKEN NUGGETS", price: "$220" },
+          { name: { zh: "雞米花", en: "Popcorn Chicken", th: "ไก่ป๊อป" }, en: "POPCORN CHICKEN", price: "$220" },
+          { name: { zh: "洋蔥圈", en: "Onion Rings", th: "หอมทอด" }, en: "ONION RINGS", price: "$220" },
+          { name: { zh: "魷米花", en: "Squid Popcorn", th: "ปลาหมึกป๊อป" }, en: "SQUID POPCORN", price: "$220" },
+          { name: { zh: "檸檬二節翅", en: "Lemon Chicken Wings", th: "ปีกไก่ทอดเลมอน" }, en: "CHICKEN WINGS", price: "$220" },
+          { name: { zh: "起司牛肉捲", en: "Cheese Beef Roll", th: "เนื้ออบชีสโรล" }, en: "BEEF ROLL", price: "$220" },
+          { name: { zh: "炸物拼盤", en: "Fried Platter (Choose 3)", th: "ชุดรวมของทอด (เลือกได้ 3 อย่าง)" }, en: "CHOOSE THREE", price: "$500" },
+          { name: { zh: "HAZE PIZZA", en: "HAZE Signature Pizza", th: "HAZE PIZZA" }, price: "$400" }
         ]
       }
     ];
 
     /* =========================================================================
-       畫面渲染邏輯 (RENDER ENGINE - 一般情況無需修改以下程式碼)
+       畫面渲染邏輯 (RENDER ENGINE)
        ========================================================================= */
+    function getText(val) {
+      if (val && typeof val === "object") {
+        return val[CURRENT_LANG] ?? val.zh ?? "";
+      }
+      return val ?? "";
+    }
+
+    function applyStaticUI() {
+      const ui = UI_TEXT[CURRENT_LANG];
+      document.documentElement.lang = ui.htmlLang;
+      document.title = ui.pageTitle;
+      document.body.classList.toggle("lang-th", CURRENT_LANG === "th");
+      document.body.classList.toggle("lang-en", CURRENT_LANG === "en");
+
+      document.getElementById("header-subtitle").textContent = ui.headerSubtitle;
+      document.getElementById("header-instruction").textContent = ui.headerInstruction;
+      document.getElementById("category-nav-wrapper").setAttribute("aria-label", ui.navAriaLabel);
+      document.getElementById("footer-warning").textContent = ui.footerWarning;
+      const topBtn = document.getElementById("back-to-top-btn");
+      if (topBtn) topBtn.setAttribute("aria-label", ui.backToTop);
+
+      // Toggle Xmas decorations
+      document.querySelectorAll(".xmas-deco").forEach(el => {
+        el.style.display = SHOW_XMAS ? "" : "none";
+      });
+
+      renderPromo();
+    }
+
     function renderPromo() {
       const banner = document.getElementById("promo-banner");
+      const badgeEl = document.getElementById("promo-badge");
       const textEl = document.getElementById("promo-text");
-      if (SHOW_PROMO && PROMO_TEXT.trim()) {
-        textEl.textContent = PROMO_TEXT;
+      const ui = UI_TEXT[CURRENT_LANG];
+
+      if (SHOW_PROMO && ui.promoText.trim()) {
+        badgeEl.textContent = ui.promoBadge;
+        textEl.textContent = ui.promoText;
         banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
       }
+    }
+
+    function initSnow() {
+      if (!SHOW_SNOW) return;
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let flakes = [];
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      function createFlakes() {
+        const count = Math.min(72, Math.floor((width * height) / 13500));
+        flakes = Array.from({ length: count }, () => {
+          const rnd = Math.random();
+          let color = "255, 255, 255"; // Snow white
+          if (rnd < 0.22) color = "255, 180, 192"; // Neon rose tint
+          else if (SHOW_XMAS && rnd < 0.36) color = "252, 211, 77"; // Warm Xmas gold
+          return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.2 + 0.8,
+            speedY: Math.random() * 0.65 + 0.28,
+            swayAmp: Math.random() * 0.6 + 0.2,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: Math.random() * 0.015 + 0.008,
+            alpha: Math.random() * 0.45 + 0.22,
+            color
+          };
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          f.swayPhase += f.swaySpeed;
+          f.y += f.speedY;
+          f.x += Math.sin(f.swayPhase) * f.swayAmp;
+
+          if (f.y > height + 6) {
+            f.y = -6;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 6) f.x = -6;
+          if (f.x < -6) f.x = width + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${f.color}, ${f.alpha})`;
+          ctx.shadowBlur = 7;
+          ctx.shadowColor = `rgba(${f.color}, ${Math.min(0.65, f.alpha + 0.12)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      createFlakes();
+      window.addEventListener("resize", () => {
+        resize();
+        createFlakes();
+      });
+      requestAnimationFrame(draw);
     }
 
     function createItemCard(item) {
       const isSoldOut = Boolean(item.soldOut);
-      const badgeHtml = item.badge
-        ? `<span class="ml-2 inline-block rounded border border-haze-red/70 bg-haze-red/20 px-1.5 py-0.5 font-tech text-[10px] font-bold tracking-wider text-haze-red shadow-[0_0_8px_rgba(255,30,56,0.35)]">${item.badge}</span>`
+      const ui = UI_TEXT[CURRENT_LANG];
+      const itemName = getText(item.name);
+      const itemDesc = getText(item.desc);
+      const badgeText = getText(item.badge);
+
+      const badgeHtml = badgeText
+        ? `<span class="ml-2 inline-block rounded border border-haze-red/70 bg-haze-red/20 px-1.5 py-0.5 font-tech text-[10px] font-bold tracking-wider text-haze-red shadow-[0_0_8px_rgba(255,30,56,0.35)]">${badgeText}</span>`
         : "";
       const soldOutBadge = isSoldOut
-        ? `<span class="ml-2 inline-block rounded bg-zinc-700/80 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">售完</span>`
+        ? `<span class="ml-2 inline-block rounded bg-zinc-700/80 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">${ui.soldOut}</span>`
         : "";
-      const enHtml = item.en
+
+      const showSubEn = item.en && CURRENT_LANG !== "en";
+      const enHtml = showSubEn
         ? `<span class="ml-1.5 font-tech text-xs font-medium tracking-wider text-zinc-400">${item.en}</span>`
         : "";
-      const descHtml = item.desc
-        ? `<p class="mt-1.5 text-xs leading-relaxed text-zinc-400">${item.desc}</p>`
+      const descHtml = itemDesc
+        ? `<p class="mt-1.5 text-xs leading-relaxed text-zinc-400">${itemDesc}</p>`
         : "";
 
       return `
@@ -587,7 +788,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center">
                 <h3 class="text-[15px] font-bold tracking-wide text-white ${isSoldOut ? 'line-through' : ''}">
-                  ${item.name}
+                  ${itemName}
                 </h3>
                 ${enHtml}
                 ${badgeHtml}
@@ -603,6 +804,8 @@
       `;
     }
 
+    let scrollObserver = null;
+
     function renderMenu() {
       const navContainer = document.getElementById("category-nav");
       const menuContainer = document.getElementById("menu-container");
@@ -611,12 +814,11 @@
       menuContainer.innerHTML = "";
 
       MENU_DATA.forEach((section, index) => {
-        // 1. Render Sticky Pill Tab
         const pill = document.createElement("button");
         pill.type = "button";
         pill.dataset.target = section.id;
         pill.className = `nav-pill shrink-0 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 font-tech text-xs font-semibold tracking-wider text-zinc-300 transition active:scale-95 ${index === 0 ? "active" : ""}`;
-        pill.textContent = section.tab;
+        pill.textContent = getText(section.tab);
         pill.addEventListener("click", () => {
           const targetEl = document.getElementById(section.id);
           if (targetEl) {
@@ -626,7 +828,6 @@
         });
         navContainer.appendChild(pill);
 
-        // 2. Render Section Content
         const sectionEl = document.createElement("section");
         sectionEl.id = section.id;
 
@@ -637,17 +838,18 @@
                 ${section.titleEn}
               </h2>
               <p class="mt-0.5 text-xs font-medium tracking-widest text-haze-red">
-                ${section.titleZh}
+                ${getText(section.titleLocal)}
               </p>
             </div>
             <span class="h-2 w-2 rotate-45 bg-haze-red shadow-[0_0_8px_#ff1e38]"></span>
           </div>
         `;
 
-        const sectionNote = section.note
+        const noteText = getText(section.note);
+        const sectionNote = noteText
           ? `<div class="mb-3 inline-flex items-center gap-1.5 rounded-lg border border-haze-red/30 bg-haze-red/10 px-3 py-1.5 text-xs text-zinc-200">
                <span class="text-haze-red">★</span>
-               <span>${section.note}</span>
+               <span>${noteText}</span>
              </div>`
           : "";
 
@@ -658,12 +860,11 @@
             if (item.bullets) {
               return `
                 <div class="glass-card rounded-xl border-l-2 border-l-haze-red p-4">
-                  <h3 class="mb-2.5 font-tech text-sm font-bold tracking-wider text-haze-red">${item.title}</h3>
+                  <h3 class="mb-2.5 font-tech text-sm font-bold tracking-wider text-haze-red">${getText(item.title)}</h3>
                   <ul class="space-y-2">
                     ${item.bullets.map(b => `
                       <li class="text-xs leading-relaxed sm:text-sm">
-                        <span class="font-medium text-white">• ${b.zh}</span>
-                        <span class="ml-1 block font-tech text-[11px] text-zinc-400 sm:inline">${b.en}</span>
+                        <span class="font-medium text-white">• ${getText(b)}</span>
                       </li>
                     `).join("")}
                   </ul>
@@ -672,26 +873,28 @@
             }
             return `
               <div class="glass-card rounded-xl border-l-2 border-l-haze-red p-4">
-                <h3 class="mb-1.5 font-tech text-sm font-bold tracking-wider text-haze-red">${item.title}</h3>
-                <p class="text-xs leading-relaxed text-zinc-200 sm:text-sm">${item.zh}</p>
-                <p class="mt-2 font-tech text-[11px] leading-relaxed text-zinc-400">${item.en}</p>
+                <h3 class="mb-1.5 font-tech text-sm font-bold tracking-wider text-haze-red">${getText(item.title)}</h3>
+                <p class="text-xs leading-relaxed text-zinc-200 sm:text-sm">${getText(item.text)}</p>
               </div>
             `;
           }).join("") + `</div>`;
         } else if (section.groups) {
-          bodyHtml = `<div class="space-y-6">` + section.groups.map(group => `
-            <div>
-              <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <h3 class="font-tech text-sm font-bold tracking-[0.14em] text-zinc-100 border-l-2 border-haze-red pl-2.5">
-                  ${group.subTitle}
-                </h3>
-                ${group.note ? `<span class="text-[11px] text-haze-red/90">★ ${group.note}</span>` : ""}
+          bodyHtml = `<div class="space-y-6">` + section.groups.map(group => {
+            const groupNote = getText(group.note);
+            return `
+              <div>
+                <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-tech text-sm font-bold tracking-[0.14em] text-zinc-100 border-l-2 border-haze-red pl-2.5">
+                    ${getText(group.subTitle)}
+                  </h3>
+                  ${groupNote ? `<span class="text-[11px] text-haze-red/90">★ ${groupNote}</span>` : ""}
+                </div>
+                <div class="grid grid-cols-1 gap-2.5">
+                  ${group.items.map(createItemCard).join("")}
+                </div>
               </div>
-              <div class="grid grid-cols-1 gap-2.5">
-                ${group.items.map(createItemCard).join("")}
-              </div>
-            </div>
-          `).join("") + `</div>`;
+            `;
+          }).join("") + `</div>`;
         } else {
           bodyHtml = `<div class="grid grid-cols-1 gap-2.5">` + section.items.map(createItemCard).join("") + `</div>`;
         }
@@ -699,6 +902,8 @@
         sectionEl.innerHTML = sectionHeader + sectionNote + bodyHtml;
         menuContainer.appendChild(sectionEl);
       });
+
+      initScrollSpy();
     }
 
     function setActivePill(id) {
@@ -706,17 +911,16 @@
       pills.forEach(pill => {
         if (pill.dataset.target === id) {
           pill.classList.add("active");
-          pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         } else {
           pill.classList.remove("active");
         }
       });
     }
 
-    // Highlight active category while scrolling
     function initScrollSpy() {
+      if (scrollObserver) scrollObserver.disconnect();
       const sections = document.querySelectorAll("main section[id]");
-      const observer = new IntersectionObserver(
+      scrollObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -726,38 +930,47 @@
         },
         { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
       );
-      sections.forEach(sec => observer.observe(sec));
+      sections.forEach(sec => scrollObserver.observe(sec));
     }
 
-    // Modal Controls
-    function initModal() {
-      const modal = document.getElementById("guide-modal");
-      const openBtn = document.getElementById("open-guide-btn");
-      const closeBtn = document.getElementById("close-guide-btn");
-      const confirmBtn = document.getElementById("confirm-guide-btn");
-
-      const openModal = () => {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      };
-      const closeModal = () => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      };
-
-      openBtn.addEventListener("click", openModal);
-      closeBtn.addEventListener("click", closeModal);
-      confirmBtn.addEventListener("click", closeModal);
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
+    function initLangSwitcher() {
+      const switcher = document.getElementById("lang-switcher");
+      if (!switcher) return;
+      switcher.value = CURRENT_LANG;
+      switcher.addEventListener("change", (e) => {
+        CURRENT_LANG = e.target.value;
+        applyStaticUI();
+        renderMenu();
       });
     }
 
+    function initBackToTop() {
+      const btn = document.getElementById("back-to-top-btn");
+      if (!btn) return;
+
+      const toggleVisibility = () => {
+        if (window.scrollY > 300) {
+          btn.classList.remove("opacity-0", "pointer-events-none", "translate-y-3");
+          btn.classList.add("opacity-100", "pointer-events-auto", "translate-y-0");
+        } else {
+          btn.classList.add("opacity-0", "pointer-events-none", "translate-y-3");
+          btn.classList.remove("opacity-100", "pointer-events-auto", "translate-y-0");
+        }
+      };
+
+      window.addEventListener("scroll", toggleVisibility, { passive: true });
+      btn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      toggleVisibility();
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
-      renderPromo();
+      initLangSwitcher();
+      applyStaticUI();
+      initSnow();
       renderMenu();
-      initScrollSpy();
-      initModal();
+      initBackToTop();
     });
   </script>
 </body>

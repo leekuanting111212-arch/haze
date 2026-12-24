@@ -118,7 +118,15 @@ function itemEditor(item, list, idx){
   el.querySelectorAll("[data-a]").forEach(btn=>{
     btn.onclick = ()=>{
       const a = btn.dataset.a;
-      if(a==="del"){ if(!confirm("確定刪除這個品項？")) return; list.splice(idx,1); }
+      if(a==="del"){
+        if(btn.dataset.armed!=="1"){
+          btn.dataset.armed="1"; btn.textContent="確定刪除？";
+          btn.style.background="#e60023"; btn.style.color="#fff";
+          setTimeout(()=>{ btn.dataset.armed=""; btn.textContent="刪除"; btn.style.background=""; btn.style.color=""; }, 3000);
+          return;
+        }
+        list.splice(idx,1);
+      }
       if(a==="up" && idx>0){ [list[idx-1],list[idx]]=[list[idx],list[idx-1]]; }
       if(a==="down" && idx<list.length-1){ [list[idx+1],list[idx]]=[list[idx],list[idx+1]]; }
       setMsg("有未儲存的變更"); render();

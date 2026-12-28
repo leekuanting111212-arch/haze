@@ -55,6 +55,35 @@ function setMsg(t){ $("msg").textContent=t||""; }
 function setErr(t){ $("err").textContent=t||""; }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function tri(v){ if(v&&typeof v==="object") return {zh:v.zh||"",en:v.en||"",th:v.th||""}; return {zh:v||"",en:"",th:""}; }
+let autoTranslateOn = true;
+async function translateText(text, tl){
+  const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-TW&tl=" + tl + "&dt=t&q=" + encodeURIComponent(text);
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("translate " + res.status);
+  const j = await res.json();
+  return (j[0]||[]).map(x=>x[0]).join("");
+}
+// 中文欄位改動後自動翻譯到英文/泰文欄位；手動改過的欄位不覆蓋
+function hookAutoTranslate(zhEl, enEl, thEl, apply){
+  [enEl, thEl].forEach(el=>{ if(el) el.addEventListener("input", ()=>{ el.dataset.manual = "1"; }); });
+  let timer = null;
+  zhEl.addEventListener("input", ()=>{
+    if(!autoTranslateOn) return;
+    clearTimeout(timer);
+    timer = setTimeout(async ()=>{
+      const text = zhEl.value.trim();
+      if(!text) return;
+      for(const [el, tl] of [[enEl,"en"],[thEl,"th"]]){
+        if(!el) continue;
+        if(el.dataset.manual === "1" && el.value && el.value !== el.dataset.auto) continue;
+        try{
+          const t = await translateText(text, tl);
+          if(t){ el.value = t; el.dataset.auto = t; delete el.dataset.manual; apply(tl, t); setMsg("已自動翻譯（可手動調整），有未儲存的變更"); }
+        }catch(e){ setErr("自動翻譯失敗，請手動填英文/泰文"); }
+      }
+    }, 800);
+  });
+}
 
 async function checkSession(){
   const {data} = await sb.auth.getSession();
@@ -119,6 +148,9 @@ function itemEditor(item, list, idx){
       setMsg("有未儲存的變更");
     });
   });
+  const q = f => el.querySelector('[data-f="'+f+'"]');
+  hookAutoTranslate(q("name_zh"), q("name_en"), q("name_th"), (lang,t)=>{ if(!item.name||typeof item.name!=="object") item.name=tri(item.name); item.name[lang]=t; });
+  hookAutoTranslate(q("desc_zh"), q("desc_en"), q("desc_th"), (lang,t)=>{ if(!item.desc||typeof item.desc!=="object") item.desc=tri(item.desc); item.desc[lang]=t; });
   el.querySelectorAll("[data-a]").forEach(btn=>{
     btn.onclick = ()=>{
       const a = btn.dataset.a;
@@ -154,10 +186,13 @@ function render(){
     <label class="chk"><input type="checkbox" id="showPromo" ${doc.showPromo?"checked":""}> 顯示活動橫幅</label>
     <label class="chk"><input type="checkbox" id="showSnow" ${doc.showSnow?"checked":""}> 飄雪特效</label>
     <label class="chk"><input type="checkbox" id="showXmas" ${doc.showXmas?"checked":""}> 聖誕裝飾</label>
+    <label class="chk"><input type="checkbox" id="autoTranslate" checked> 改中文時自動翻譯英文/泰文（手動改過的不覆蓋）</label>
     <label>橫幅文字（中文）</label><textarea id="promoZh" rows="2">${esc(doc.uiText?.zh?.promoText||"")}</textarea>
     <label>橫幅文字（英文）</label><textarea id="promoEn" rows="2">${esc(doc.uiText?.en?.promoText||"")}</textarea>
     <label>橫幅文字（泰文）</label><textarea id="promoTh" rows="2">${esc(doc.uiText?.th?.promoText||"")}</textarea>`;
   app.appendChild(promo);
+  promo.querySelector("#autoTranslate").addEventListener("change", e=>{ autoTranslateOn = e.target.checked; });
+  hookAutoTranslate(promo.querySelector("#promoZh"), promo.querySelector("#promoEn"), promo.querySelector("#promoTh"), (lang,t)=>{ doc.uiText[lang].promoText = t; });
   promo.querySelectorAll("input,textarea").forEach(el=> el.addEventListener("input", ()=>{
     doc.showPromo = promo.querySelector("#showPromo").checked;
     doc.showSnow = promo.querySelector("#showSnow").checked;
@@ -186,6 +221,7 @@ function render(){
       if(!sec.note.zh && !sec.note.en && !sec.note.th) delete sec.note;
       setMsg("有未儲存的變更");
     }));
+    hookAutoTranslate(noteCard.querySelector('[data-n="zh"]'), noteCard.querySelector('[data-n="en"]'), noteCard.querySelector('[data-n="th"]'), (lang,t)=>{ if(!sec.note||typeof sec.note!=="object") sec.note=tri(sec.note); sec.note[lang]=t; });
     app.appendChild(noteCard);
     if(Array.isArray(sec.items) && sec.items.length) renderList(app, sec.items);
     (sec.subsections||sec.groups||[]).forEach(sub=>{

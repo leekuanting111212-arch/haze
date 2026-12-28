@@ -78,7 +78,7 @@ function hookAutoTranslate(zhEl, enEl, thEl, apply){
         if(el.dataset.manual === "1" && el.value && el.value !== el.dataset.auto) continue;
         try{
           const t = await translateText(text, tl);
-          if(t){ el.value = t; el.dataset.auto = t; delete el.dataset.manual; apply(tl, t); setMsg("已自動翻譯（可手動調整），有未儲存的變更"); }
+          if(t){ el.value = t; el.dataset.auto = t; delete el.dataset.manual; apply(tl, t); const d = el.closest("details"); if(d) d.open = true; el.style.borderColor = "#9be29b"; setTimeout(()=>{ el.style.borderColor = ""; }, 2000); setMsg("已自動翻譯（可手動調整），有未儲存的變更"); }
         }catch(e){ setErr("自動翻譯失敗，請手動填英文/泰文"); }
       }
     }, 800);

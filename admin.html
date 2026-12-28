@@ -173,6 +173,20 @@ function render(){
     h.textContent = (sec.tab?.zh||sec.id||"分類") + (sec.type==="notice" ? "（須知內容請聯絡店長修改）" : "");
     app.appendChild(h);
     if(sec.type==="notice") return;
+    const noteCard = document.createElement("div"); noteCard.className="card";
+    const nt = tri(sec.note);
+    noteCard.innerHTML = `<b>分類備註（顯示在分類標題下方，留空不顯示）</b>
+      <label>備註（中文）</label><textarea data-n="zh" rows="2">${esc(nt.zh)}</textarea>
+      <details><summary>英文 / 泰文備註</summary>
+      <label>備註（英文）</label><textarea data-n="en" rows="2">${esc(nt.en)}</textarea>
+      <label>備註（泰文）</label><textarea data-n="th" rows="2">${esc(nt.th)}</textarea></details>`;
+    noteCard.querySelectorAll("[data-n]").forEach(el=> el.addEventListener("input", ()=>{
+      if(!sec.note || typeof sec.note!=="object") sec.note = tri(sec.note);
+      sec.note[el.dataset.n] = el.value;
+      if(!sec.note.zh && !sec.note.en && !sec.note.th) delete sec.note;
+      setMsg("有未儲存的變更");
+    }));
+    app.appendChild(noteCard);
     if(Array.isArray(sec.items) && sec.items.length) renderList(app, sec.items);
     (sec.subsections||sec.groups||[]).forEach(sub=>{
       const sh = document.createElement("div"); sh.className="sub-title";

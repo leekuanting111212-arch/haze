@@ -124,6 +124,7 @@ function itemEditor(item, list, idx){
     <div><label>價格</label><input type="text" data-f="price" value="${esc(item.price||"")}" placeholder="$100"></div></div>
     <div class="row">
     <label class="chk"><input type="checkbox" data-f="soldOut" ${item.soldOut?"checked":""}> 售完</label>
+    <label class="chk"><input type="checkbox" data-f="hidden" ${item.hidden?"checked":""}> 隱藏品項</label>
     <label class="chk"><input type="checkbox" data-f="badge" ${item.badge?"checked":""}> 推薦標籤${item.badge&&item.badge.zh?("（"+esc(item.badge.zh)+"）"):""}</label>
     </div>
     <details><summary>英文 / 泰文 / 描述</summary>
@@ -138,6 +139,7 @@ function itemEditor(item, list, idx){
     inp.addEventListener("input", ()=>{
       const f = inp.dataset.f;
       if(f==="soldOut"){ item.soldOut = inp.checked; if(!inp.checked) delete item.soldOut; }
+      else if(f==="hidden"){ item.hidden = inp.checked; if(!inp.checked) delete item.hidden; }
       else if(f==="badge"){ if(inp.checked){ if(!item.badge) item.badge = {zh:"推薦",en:"HOT",th:"แนะนำ"}; } else delete item.badge; }
       else if(f==="price"||f==="en"){ item[f] = inp.value; }
       else{
@@ -208,6 +210,32 @@ function render(){
     h.textContent = (sec.tab?.zh||sec.id||"分類") + (sec.type==="notice" ? "（須知內容請聯絡店長修改）" : "");
     app.appendChild(h);
     if(sec.type==="notice") return;
+    const secCard = document.createElement("div"); secCard.className="card";
+    const tabT = tri(sec.tab), titleT = tri(sec.titleLocal);
+    secCard.innerHTML = `<b>分類設定</b>
+      <label class="chk"><input type="checkbox" data-s="hidden" ${sec.hidden?"checked":""}> 隱藏整個分類（客人看不到）</label>
+      <label>分類名稱（中文，顯示在上方分類列）</label><input type="text" data-s="tab_zh" value="${esc(tabT.zh)}">
+      <label>分類標題（中文，顯示在分類區塊上方）</label><input type="text" data-s="title_zh" value="${esc(titleT.zh)}">
+      <details><summary>英文 / 泰文分類名稱與標題</summary>
+      <div class="row"><div><label>分類名稱（英文）</label><input type="text" data-s="tab_en" value="${esc(tabT.en)}"></div>
+      <div><label>分類名稱（泰文）</label><input type="text" data-s="tab_th" value="${esc(tabT.th)}"></div></div>
+      <div class="row"><div><label>分類標題（英文）</label><input type="text" data-s="title_en" value="${esc(titleT.en)}"></div>
+      <div><label>分類標題（泰文）</label><input type="text" data-s="title_th" value="${esc(titleT.th)}"></div></div></details>`;
+    secCard.querySelectorAll("[data-s]").forEach(el=> el.addEventListener("input", ()=>{
+      const f = el.dataset.s;
+      if(f==="hidden"){ sec.hidden = el.checked; if(!el.checked) delete sec.hidden; }
+      else{
+        const [k,lang] = f.split("_");
+        const key = k==="tab" ? "tab" : "titleLocal";
+        if(!sec[key] || typeof sec[key]!=="object") sec[key] = tri(sec[key]);
+        sec[key][lang] = el.value;
+      }
+      setMsg("有未儲存的變更");
+    }));
+    const sq = f => secCard.querySelector('[data-s="'+f+'"]');
+    hookAutoTranslate(sq("tab_zh"), sq("tab_en"), sq("tab_th"), (lang,t)=>{ if(!sec.tab||typeof sec.tab!=="object") sec.tab=tri(sec.tab); sec.tab[lang]=t; });
+    hookAutoTranslate(sq("title_zh"), sq("title_en"), sq("title_th"), (lang,t)=>{ if(!sec.titleLocal||typeof sec.titleLocal!=="object") sec.titleLocal=tri(sec.titleLocal); sec.titleLocal[lang]=t; });
+    app.appendChild(secCard);
     const noteCard = document.createElement("div"); noteCard.className="card";
     const nt = tri(sec.note);
     noteCard.innerHTML = `<b>分類備註（顯示在分類標題下方，留空不顯示）</b>

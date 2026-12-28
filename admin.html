@@ -93,7 +93,10 @@ function itemEditor(item, list, idx){
       <button data-a="del" class="danger">刪除</button></div>
     <div class="row"><div><label>品名（中文）</label><input type="text" data-f="name_zh" value="${esc(name.zh)}"></div>
     <div><label>價格</label><input type="text" data-f="price" value="${esc(item.price||"")}" placeholder="$100"></div></div>
+    <div class="row">
     <label class="chk"><input type="checkbox" data-f="soldOut" ${item.soldOut?"checked":""}> 售完</label>
+    <label class="chk"><input type="checkbox" data-f="badge" ${item.badge?"checked":""}> 推薦標籤${item.badge&&item.badge.zh?("（"+esc(item.badge.zh)+"）"):""}</label>
+    </div>
     <details><summary>英文 / 泰文 / 描述</summary>
       <div class="row"><div><label>品名（英文）</label><input type="text" data-f="name_en" value="${esc(name.en)}"></div>
       <div><label>品名（泰文）</label><input type="text" data-f="name_th" value="${esc(name.th)}"></div></div>
@@ -106,6 +109,7 @@ function itemEditor(item, list, idx){
     inp.addEventListener("input", ()=>{
       const f = inp.dataset.f;
       if(f==="soldOut"){ item.soldOut = inp.checked; if(!inp.checked) delete item.soldOut; }
+      else if(f==="badge"){ if(inp.checked){ if(!item.badge) item.badge = {zh:"推薦",en:"HOT",th:"แนะนำ"}; } else delete item.badge; }
       else if(f==="price"||f==="en"){ item[f] = inp.value; }
       else{
         const [k,lang] = f.split("_");

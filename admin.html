@@ -191,10 +191,18 @@ function render(){
     <label class="chk"><input type="checkbox" id="autoTranslate" checked> 改中文時自動翻譯英文/泰文（手動改過的不覆蓋）</label>
     <label>橫幅文字（中文）</label><textarea id="promoZh" rows="2">${esc(doc.uiText?.zh?.promoText||"")}</textarea>
     <label>橫幅文字（英文）</label><textarea id="promoEn" rows="2">${esc(doc.uiText?.en?.promoText||"")}</textarea>
-    <label>橫幅文字（泰文）</label><textarea id="promoTh" rows="2">${esc(doc.uiText?.th?.promoText||"")}</textarea>`;
+    <label>橫幅文字（泰文）</label><textarea id="promoTh" rows="2">${esc(doc.uiText?.th?.promoText||"")}</textarea>
+    <label>Logo 下方副標題（中文）</label><input id="subZh" value="${esc(doc.uiText?.zh?.headerSubtitle||"")}">
+    <label>Logo 下方副標題（英文）</label><input id="subEn" value="${esc(doc.uiText?.en?.headerSubtitle||"")}">
+    <label>Logo 下方副標題（泰文）</label><input id="subTh" value="${esc(doc.uiText?.th?.headerSubtitle||"")}">
+    <label>副標題下方說明（中文）</label><input id="insZh" value="${esc(doc.uiText?.zh?.headerInstruction||"")}">
+    <label>副標題下方說明（英文）</label><input id="insEn" value="${esc(doc.uiText?.en?.headerInstruction||"")}">
+    <label>副標題下方說明（泰文）</label><input id="insTh" value="${esc(doc.uiText?.th?.headerInstruction||"")}">`;
   app.appendChild(promo);
   promo.querySelector("#autoTranslate").addEventListener("change", e=>{ autoTranslateOn = e.target.checked; });
   hookAutoTranslate(promo.querySelector("#promoZh"), promo.querySelector("#promoEn"), promo.querySelector("#promoTh"), (lang,t)=>{ doc.uiText[lang].promoText = t; });
+  hookAutoTranslate(promo.querySelector("#subZh"), promo.querySelector("#subEn"), promo.querySelector("#subTh"), (lang,t)=>{ doc.uiText[lang].headerSubtitle = t; });
+  hookAutoTranslate(promo.querySelector("#insZh"), promo.querySelector("#insEn"), promo.querySelector("#insTh"), (lang,t)=>{ doc.uiText[lang].headerInstruction = t; });
   promo.querySelectorAll("input,textarea").forEach(el=> el.addEventListener("input", ()=>{
     doc.showPromo = promo.querySelector("#showPromo").checked;
     doc.showSnow = promo.querySelector("#showSnow").checked;
@@ -202,6 +210,12 @@ function render(){
     doc.uiText.zh.promoText = promo.querySelector("#promoZh").value;
     doc.uiText.en.promoText = promo.querySelector("#promoEn").value;
     doc.uiText.th.promoText = promo.querySelector("#promoTh").value;
+    doc.uiText.zh.headerSubtitle = promo.querySelector("#subZh").value;
+    doc.uiText.en.headerSubtitle = promo.querySelector("#subEn").value;
+    doc.uiText.th.headerSubtitle = promo.querySelector("#subTh").value;
+    doc.uiText.zh.headerInstruction = promo.querySelector("#insZh").value;
+    doc.uiText.en.headerInstruction = promo.querySelector("#insEn").value;
+    doc.uiText.th.headerInstruction = promo.querySelector("#insTh").value;
     setMsg("有未儲存的變更");
   }));
 

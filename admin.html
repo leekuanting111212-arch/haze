@@ -189,6 +189,9 @@ function render(){
     <label class="chk"><input type="checkbox" id="showSnow" ${doc.showSnow?"checked":""}> 飄雪特效</label>
     <label class="chk"><input type="checkbox" id="showXmas" ${doc.showXmas?"checked":""}> 聖誕裝飾</label>
     <label class="chk"><input type="checkbox" id="autoTranslate" checked> 改中文時自動翻譯英文/泰文（手動改過的不覆蓋）</label>
+    <label>橫幅小標籤（中文）</label><input id="badgeZh" value="${esc(doc.uiText?.zh?.promoBadge||"")}">
+    <label>橫幅小標籤（英文）</label><input id="badgeEn" value="${esc(doc.uiText?.en?.promoBadge||"")}">
+    <label>橫幅小標籤（泰文）</label><input id="badgeTh" value="${esc(doc.uiText?.th?.promoBadge||"")}">
     <label>橫幅文字（中文）</label><textarea id="promoZh" rows="2">${esc(doc.uiText?.zh?.promoText||"")}</textarea>
     <label>橫幅文字（英文）</label><textarea id="promoEn" rows="2">${esc(doc.uiText?.en?.promoText||"")}</textarea>
     <label>橫幅文字（泰文）</label><textarea id="promoTh" rows="2">${esc(doc.uiText?.th?.promoText||"")}</textarea>
@@ -200,6 +203,7 @@ function render(){
     <label>副標題下方說明（泰文）</label><input id="insTh" value="${esc(doc.uiText?.th?.headerInstruction||"")}">`;
   app.appendChild(promo);
   promo.querySelector("#autoTranslate").addEventListener("change", e=>{ autoTranslateOn = e.target.checked; });
+  hookAutoTranslate(promo.querySelector("#badgeZh"), promo.querySelector("#badgeEn"), promo.querySelector("#badgeTh"), (lang,t)=>{ doc.uiText[lang].promoBadge = t; });
   hookAutoTranslate(promo.querySelector("#promoZh"), promo.querySelector("#promoEn"), promo.querySelector("#promoTh"), (lang,t)=>{ doc.uiText[lang].promoText = t; });
   hookAutoTranslate(promo.querySelector("#subZh"), promo.querySelector("#subEn"), promo.querySelector("#subTh"), (lang,t)=>{ doc.uiText[lang].headerSubtitle = t; });
   hookAutoTranslate(promo.querySelector("#insZh"), promo.querySelector("#insEn"), promo.querySelector("#insTh"), (lang,t)=>{ doc.uiText[lang].headerInstruction = t; });
@@ -207,6 +211,9 @@ function render(){
     doc.showPromo = promo.querySelector("#showPromo").checked;
     doc.showSnow = promo.querySelector("#showSnow").checked;
     doc.showXmas = promo.querySelector("#showXmas").checked;
+    doc.uiText.zh.promoBadge = promo.querySelector("#badgeZh").value;
+    doc.uiText.en.promoBadge = promo.querySelector("#badgeEn").value;
+    doc.uiText.th.promoBadge = promo.querySelector("#badgeTh").value;
     doc.uiText.zh.promoText = promo.querySelector("#promoZh").value;
     doc.uiText.en.promoText = promo.querySelector("#promoEn").value;
     doc.uiText.th.promoText = promo.querySelector("#promoTh").value;

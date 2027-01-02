@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HAZE | Waterpipe &amp; Cocktail Lounge Menu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Orbitron, Chakra Petch, Noto Sans TC & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            haze: {
+              bg: '#070709',
+              card: 'rgba(18, 18, 22, 0.72)',
+              red: '#ff1e38',
+              crimson: '#e60023',
+              silver: '#a1a1aa',
+            }
+          },
+          fontFamily: {
+            display: ['Orbitron', 'Chakra Petch', 'sans-serif'],
+            tech: ['Chakra Petch', 'Noto Sans TC', 'Noto Sans Thai', 'sans-serif'],
+            sans: ['Noto Sans TC', 'Noto Sans Thai', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-dark: #070709;
+      --neon-red: #ff1e38;
+      --neon-crimson: #e60023;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-dark);
+      color: #ffffff;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      font-family: 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.lang-th {
+      font-family: 'Noto Sans Thai', 'Noto Sans TC', sans-serif;
+    }
+
+    body.lang-en {
+      font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+    }
+
+    /* Ambient cyberpunk diagonal lines & red glow background */
+    .cyber-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(255, 30, 56, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 12% 55%, rgba(230, 0, 35, 0.09) 0%, transparent 50%),
+        radial-gradient(circle at 80% 88%, rgba(255, 30, 56, 0.10) 0%, transparent 45%),
+        linear-gradient(135deg, #070709 0%, #0d0709 50%, #070709 100%);
+    }
+
+    .cyber-lines {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image:
+        repeating-linear-gradient(
+          -35deg,
+          transparent 0px,
+          transparent 78px,
+          rgba(255, 30, 56, 0.16) 79px,
+          transparent 80px
+        );
+    }
+
+    /* Neon smoke logo */
+    .logo-wrap{position:relative;display:inline-block;padding:18px 34px}
+    #smoke-canvas{position:absolute;inset:-30px -60px;width:calc(100% + 120px);height:calc(100% + 60px);pointer-events:none;opacity:.9}
+    .neon-red{color:#ff2a3c;text-shadow:0 0 6px rgba(255,30,56,.9),0 0 18px rgba(255,30,56,.65),0 0 42px rgba(255,30,56,.45);animation:neonFlicker 4.5s infinite}
+    @keyframes neonFlicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.75}97%{opacity:1}}
+    /* Glowing logo & accent text */
+    .neon-logo {
+      text-shadow:
+        0 0 10px rgba(255, 30, 56, 0.65),
+        0 0 28px rgba(230, 0, 35, 0.35);
+    }
+
+    .neon-border-red {
+      box-shadow:
+        0 0 16px rgba(255, 30, 56, 0.2),
+        inset 0 0 12px rgba(255, 30, 56, 0.06);
+    }
+
+    /* Glassmorphism card styling */
+    .glass-card {
+      background: rgba(16, 16, 20, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 30, 56, 0.45);
+      box-shadow: 0 4px 20px rgba(255, 30, 56, 0.12);
+    }
+
+    /* Hide scrollbar for sticky pill navigation */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Active pill tab */
+    .nav-pill.active {
+      background: linear-gradient(135deg, #ff1e38 0%, #c7001e 100%);
+      color: #ffffff;
+      border-color: #ff1e38;
+      box-shadow: 0 0 14px rgba(255, 30, 56, 0.5);
+    }
+
+    /* Scroll margin so sticky nav doesn't overlap section headers */
+    section[id] {
+      scroll-margin-top: 76px;
+    }
+
+    /* Subtle pulse for promo dot */
+    @keyframes redPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot {
+      animation: redPulse 1.8s infinite ease-in-out;
+    }
+
+    /* Subtle Xmas Hat float */
+    @keyframes hatFloat {
+      0%, 100% { transform: rotate(-18deg) translateY(0); }
+      50% { transform: rotate(-15deg) translateY(-2px); }
+    }
+    .xmas-hat {
+      animation: hatFloat 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 30, 56, 0.6));
+    }
+
+    /* Custom Cyberpunk Language Select */
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ff1e38' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 0.85rem;
+    }
+    .lang-select option {
+      background-color: #101014;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="text-white antialiased selection:bg-haze-red selection:text-white">
+
+  <!-- Background Atmosphere -->
+  <div class="cyber-bg"></div>
+  <div class="cyber-lines"></div>
+  <!-- Optional Christmas Snowfall Overlay (Controlled via SHOW_SNOW in script) -->
+  <canvas id="snow-canvas" class="pointer-events-none fixed inset-0 z-20"></canvas>
+
+  <!-- Main Container (Mobile-first centered layout) -->
+  <div class="relative mx-auto w-full max-w-2xl px-4 pb-16">
+
+    <!-- Top Utility Bar with Language Switcher -->
+    <div class="flex items-center justify-between pt-4 pb-1">
+      <div class="flex items-center gap-1.5 font-tech text-[10px] tracking-[0.22em] text-zinc-500">
+        <span class="h-1.5 w-1.5 rotate-45 bg-haze-red/80"></span>
+        <span>DIGITAL MENU</span>
+      </div>
+      <div class="relative z-40">
+        <label for="lang-switcher" class="sr-only">Language / 語言 / ภาษา</label>
+        <div class="flex items-center rounded-full border border-haze-red/40 bg-[#121216]/90 backdrop-blur-md shadow-[0_0_12px_rgba(255,30,56,0.18)] transition focus-within:border-haze-red hover:border-haze-red/70">
+          <svg class="ml-2.5 h-3.5 w-3.5 shrink-0 text-haze-red" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+          </svg>
+          <select
+            id="lang-switcher"
+            class="lang-select cursor-pointer bg-transparent py-1.5 pl-1.5 pr-7 font-tech text-xs font-semibold tracking-wide text-zinc-100 focus:outline-none"
+          >
+            <option value="zh">繁體中文</option>
+            <option value="en">English</option>
+            <option value="th">ภาษาไทย</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional Promo Banner (Controlled via SHOW_PROMO in script) -->
+    <div id="promo-banner" class="hidden pt-3">
+      <div class="relative overflow-hidden rounded-xl border border-haze-red/50 bg-gradient-to-r from-[#21070b]/95 via-[#16080b]/95 to-[#21070b]/95 p-3.5 neon-border-red">
+        <div class="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-haze-red/20 blur-2xl"></div>
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-sm xmas-deco" aria-hidden="true">
+            🎄
+          </div>
+          <div class="flex-1 text-xs leading-relaxed text-zinc-200 sm:text-sm">
+            <span id="promo-badge" class="mr-1.5 inline-block rounded bg-haze-red/20 px-1.5 py-0.5 font-tech text-[10px] font-bold tracking-wider text-haze-red border border-haze-red/40"></span>
+            <span id="promo-text"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative flex flex-col items-center justify-center py-8 text-center">
+      <!-- Subtle top geometric diamond line with Xmas sparkle -->
+      <div class="mb-3 flex items-center gap-2 opacity-85">
+        <span class="h-[1px] w-8 bg-gradient-to-r from-transparent to-haze-red"></span>
+        <span class="xmas-deco text-[10px] text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.8)]">✦</span>
+        <span class="h-2 w-2 rotate-45 border border-haze-red bg-haze-red/30"></span>
+        <span class="xmas-deco text-[10px] text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.8)]">✦</span>
+        <span class="h-[1px] w-8 bg-gradient-to-l from-transparent to-haze-red"></span>
+      </div>
+
+      <div class="logo-wrap relative inline-block">
+        <canvas id="smoke-canvas" aria-hidden="true"></canvas>
+        <!-- Cyberpunk Neon Santa Hat (Controlled via SHOW_XMAS in script) -->
+        <svg
+          class="xmas-hat xmas-deco pointer-events-none absolute -top-7 -left-5 h-10 w-10 sm:-top-8 sm:-left-6 sm:h-12 sm:w-12"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path d="M12 42 C16 20, 32 10, 46 18 C52 21, 56 28, 56 32 L49 34 C46 28, 42 25, 36 25 C28 25, 22 32, 20 42 Z" fill="#ff1e38" fill-opacity="0.92" stroke="#ff6b7d" stroke-width="1.5"/>
+          <rect x="8" y="40" width="38" height="9" rx="4.5" fill="#f8fafc"/>
+          <circle cx="55" cy="34" r="5" fill="#f8fafc"/>
+        </svg>
+
+        <h1 class="relative"><img src="data:image/png;base64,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" alt="HAZE" class="neon-logo-img mx-auto w-[280px] sm:w-[340px]" style="mix-blend-mode:screen;filter:brightness(0) saturate(100%) invert(20%) sepia(95%) saturate(7000%) hue-rotate(338deg) brightness(1.15) drop-shadow(0 0 6px rgba(255,30,56,.95)) drop-shadow(0 0 20px rgba(255,30,56,.6)) drop-shadow(0 0 44px rgba(255,30,56,.4));animation:neonFlicker 4.5s infinite"></h1>
+      </div>
+
+      <p id="header-subtitle" class="mt-2 font-tech text-[11px] font-medium tracking-[0.28em] text-zinc-400 sm:text-xs">
+        WATERPIPE &amp; COCKTAIL LOUNGE • TAICHUNG
+      </p>
+      <p id="header-xmas-tagline" class="xmas-deco mt-1.5 font-tech text-[10px] font-semibold tracking-[0.24em] text-amber-300/90 drop-shadow-[0_0_8px_rgba(252,211,77,0.45)]">
+        ✦ MERRY XMAS &amp; HAPPY NEW YEAR ✦
+      </p>
+      <p id="header-instruction" class="mt-2 text-xs text-zinc-400"></p>
+    </header>
+
+    <!-- Sticky Category Navigation -->
+    <nav
+      id="category-nav-wrapper"
+      aria-label="菜單分類"
+      class="sticky top-0 z-30 -mx-4 mb-6 border-y border-white/10 bg-[#070709]/88 px-4 py-3 backdrop-blur-xl"
+    >
+      <div id="category-nav" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </nav>
+
+    <!-- Menu Sections Container -->
+    <main id="menu-container" class="space-y-10">
+      <!-- Populated dynamically by JS -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-14 border-t border-white/10 pt-8 text-center">
+      <div class="font-display text-lg font-bold tracking-[0.28em] text-white/80 pl-[0.28em]">
+        HA<span class="text-haze-red">Z</span>E
+      </div>
+      <p id="footer-warning" class="mt-1.5 text-[11px] tracking-wider text-zinc-500"></p>
+      <p class="mt-1 text-[10px] tracking-widest text-zinc-600">
+        @haze_bar • TAICHUNG
+      </p>
+    </footer>
+  </div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button
+    id="back-to-top-btn"
+    type="button"
+    aria-label="回到頂端"
+    class="fixed bottom-6 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-haze-red/60 bg-[#101014]/90 text-haze-red shadow-[0_0_16px_rgba(255,30,56,0.35)] backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none translate-y-3 hover:bg-haze-red hover:text-white hover:shadow-[0_0_22px_rgba(255,30,56,0.65)] active:scale-90"
+  >
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- =========================================================================
+       店內管理員編輯區 (OWNER EDIT SECTION)
+       未來想修改預設語言、活動橫幅、飄雪/聖誕裝飾、價格或售完狀態，只要改這個區塊即可！
+       ========================================================================= -->
+  <script>
+    let CURRENT_LANG = 'zh';
+    let SHOW_PROMO = true;
+    let SHOW_SNOW = true;
+    let SHOW_XMAS = true; // 控制聖誕帽、聖誕樹圖示與金色星芒裝飾
+
+    let UI_TEXT = {
+      zh: {
+        htmlLang: "zh-Hant",
+        pageTitle: "HAZE | Waterpipe & Cocktail Lounge Menu",
+        navAriaLabel: "菜單分類",
+        backToTop: "回到頂端",
+        promoBadge: "聖誕/跨年限定",
+        promoText: "12/23 – 12/31 聖誕尋寶夜：找到聖誕樹上的 HAZE 貼紙，打卡標記 @haze_bar 免費兌換【聖誕紅酒特調】一杯！",
+        headerSubtitle: "WATERPIPE & COCKTAIL LOUNGE • TAICHUNG",
+        headerInstruction: "瀏覽完畢後，請直接向服務人員點餐",
+        footerWarning: "未滿 18 歲請勿飲酒 • 禁止酒駕 • 安全誠無價",
+        soldOut: "售完"
+      },
+      en: {
+        htmlLang: "en",
+        pageTitle: "HAZE | Waterpipe & Cocktail Lounge Menu (EN)",
+        navAriaLabel: "Menu Categories",
+        backToTop: "Back to top",
+        promoBadge: "XMAS / NYE SPECIAL",
+        promoText: "Dec 23 – Dec 31 Christmas Treasure Hunt: Find the HAZE sticker on our Christmas tree, post & tag @haze_bar to claim a complimentary 【Holiday Mulled Wine Cocktail】!",
+        headerSubtitle: "WATERPIPE & COCKTAIL LOUNGE • TAICHUNG",
+        headerInstruction: "Please place your order directly with our staff when ready.",
+        footerWarning: "Must be 18+ to drink • Do not drink and drive • Enjoy responsibly",
+        soldOut: "SOLD OUT"
+      },
+      th: {
+        htmlLang: "th",
+        pageTitle: "HAZE | Waterpipe & Cocktail Lounge Menu (ภาษาไทย)",
+        navAriaLabel: "หมวดหมู่เมนู",
+        backToTop: "กลับขึ้นด้านบน",
+        promoBadge: "พิเศษคริสต์มาส/ปีใหม่",
+        promoText: "12/23 – 12/31 คืนล่าสมบัติคริสต์มาส: หาสติกเกอร์ HAZE บนต้นคริสต์มาส โพสต์เช็กอินแท็ก @haze_bar รับฟรี【ค็อกเทลไวน์แดงคริสต์มาส】1 แก้ว!",
+        headerSubtitle: "WATERPIPE & COCKTAIL LOUNGE • TAICHUNG",
+        headerInstruction: "เมื่อเลือกดูเมนูเสร็จแล้ว กรุณาสั่งกับพนักงานโดยตรง",
+        footerWarning: "ห้ามจำหน่ายสุราแก่ผู้ที่มีอายุต่ำกว่า 18 ปี • เมาไม่ขับ",
+        soldOut: "หมด"
+      }
+    };
+
+    let MENU_DATA = [
+      {
+        id: "notice",
+        tab: { zh: "須知", en: "Notice", th: "ข้อควรทราบ" },
+        titleEn: "NOTICE",
+        titleLocal: { zh: "注意事項", en: "HOUSE RULES & NOTICE", th: "ข้อควรทราบ" },
+        type: "notice",
+        items: [
+          {
+            title: { zh: "基本須知 BASIC RULES", en: "BASIC RULES", th: "กฎระเบียบทั่วไป BASIC RULES" },
+            bullets: [
+              {
+                zh: "未滿18歲請勿進入",
+                en: "Must be 18+ to enter. Please do not enter if under 18.",
+                th: "ห้ามผู้ที่มีอายุต่ำกว่า 18 ปีเข้าใช้บริการ"
+              },
+              {
+                zh: "室內全面禁止吸食紙菸",
+                en: "No cigarette smoking indoors.",
+                th: "ห้ามสูบบุหรี่มวนภายในร้านโดยเด็ดขาด"
+              },
+              {
+                zh: "店外請勿喧嘩",
+                en: "Please keep noise down outside the lounge.",
+                th: "กรุณาอย่าส่งเสียงดังบริเวณด้านนอกร้าน"
+              },
+              {
+                zh: "本店包廂均酌收 10% 服務費",
+                en: "A 10% service charge applies to private VIP rooms.",
+                th: "ห้องส่วนตัวคิดค่าบริการ 10%"
+              }
+            ]
+          },
+          {
+            title: { zh: "水煙使用注意事項 SHISHA SAFETY NOTICE", en: "SHISHA SAFETY NOTICE", th: "ข้อควรระวังในการใช้บารากู่ SHISHA SAFETY NOTICE" },
+            text: {
+              zh: "水煙壺屬危險物品，為保障客人安全，請勿自行觸碰或移動水煙，以免燙傷或引發火災。如需協助請洽工作人員。若有損壞，需賠償新台幣 30,000 元。",
+              en: "Shisha is a hazardous hot item. For your safety, please do not touch or move the shisha to avoid burns or fire hazards. Ask our staff for assistance. Any damage incurs a NTD 30,000 fee.",
+              th: "บารากู่เป็นอุปกรณ์ที่มีความร้อนสูง เพื่อความปลอดภัยของท่าน กรุณาอย่าสัมผัสหรือเคลื่อนย้ายเตาบารากู่ด้วยตนเอง เพื่อป้องกันการลวกหรือไฟไหม้ หากต้องการความช่วยเหลือกรุณาแจ้งพนักงาน หากเกิดความเสียหายจะมีค่าปรับ 30,000 ดอลลาร์ไต้หวัน"
+            }
+          },
+          {
+            title: { zh: "清潔與損壞費用 CLEANING & DAMAGE CHARGES", en: "CLEANING & DAMAGE CHARGES", th: "ค่าทำความสะอาดและค่าเสียหาย CLEANING & DAMAGE CHARGES" },
+            text: {
+              zh: "若有嘔吐或破壞環境，將酌收新台幣 2,000 元清潔費；若沙發嘔吐或損壞，賠償金為新台幣 15,000 至 30,000 元；吧台損壞則視情況另計。",
+              en: "Vomiting or environmental damage incurs a NTD 2,000 cleaning fee. Sofa damage or vomiting: NTD 15,000 – 30,000. Bar damage will be assessed and charged accordingly.",
+              th: "หากมีการอาเจียนหรือทำลายสิ่งของภายในร้าน จะคิดค่าทำความสะอาด 2,000 ดอลลาร์ไต้หวัน หากอาเจียนหรือทำให้โซฟาเสียหาย ค่าปรับ 15,000 ถึง 30,000 ดอลลาร์ไต้หวัน หากบาร์เสียหายจะคิดตามความจริง"
+            }
+          }
+        ]
+      },
+      {
+        id: "shisha",
+        tab: { zh: "水煙", en: "Shisha", th: "บารากู่" },
+        titleEn: "SHISHA",
+        titleLocal: { zh: "水煙", en: "WATERPIPE", th: "บารากู่ (Shisha)" },
+        type: "menu",
+        items: [
+          {
+            name: { zh: "客製化黑煙膏", en: "Customized Black Tobacco", th: "บารากู่ใบยาสูบดำ (สั่งทำพิเศษ)" },
+            en: "CUSTOMIZATION BLACK TOBACCO",
+            price: "$1,300",
+            desc: {
+              zh: "風味：花｜果｜茶｜木｜奶 (FLORAL | FRUIT | TEA | WOOD | MILK)",
+              en: "Flavor profiles: Floral | Fruit | Tea | Wood | Milk",
+              th: "โทนกลิ่น: ดอกไม้｜ผลไม้｜ชา｜ไม้｜นม (FLORAL | FRUIT | TEA | WOOD | MILK)"
+            },
+            soldOut: false
+          },
+          {
+            name: { zh: "再續一管", en: "One More Head", th: "เติมหัวบารากู่อีก 1 หัว" },
+            en: "ONE MORE",
+            price: "$800",
+            desc: { zh: "", en: "Additional shisha bowl refill", th: "" },
+            soldOut: false
+          }
+        ]
+      },
+      {
+        id: "signature",
+        tab: { zh: "特色調酒", en: "Signature", th: "ซิกเนเจอร์" },
+        titleEn: "SIGNATURE",
+        titleLocal: { zh: "特色調酒", en: "HOUSE SIGNATURE COCKTAILS", th: "ค็อกเทลซิกเนเจอร์" },
+        type: "menu",
+        items: [
+          { name: { zh: "春 SPRING", en: "SPRING", th: "ชุน (SPRING)" }, price: "$360", desc: { zh: "琴酒．綠茶．梅子．紫蘇", en: "Gin · Green Tea · Plum · Shiso", th: "จิน · ชาเขียว · บ๊วย · ใบชิโซะ" }, soldOut: false },
+          { name: { zh: "魅 ALLURE", en: "ALLURE", th: "เม่ย (ALLURE)" }, price: "$360", desc: { zh: "伏特加．玫瑰．荔枝．奶蓋", en: "Vodka · Rose · Lychee · Milk Foam", th: "วอดก้า · กุหลาบ · ลิ้นจี่ · ครีมชีสโฟม" }, soldOut: false },
+          { name: { zh: "霧 HAZE", en: "HAZE", th: "อู้ (HAZE)" }, price: "$360", desc: { zh: "紅酒．黑醋栗．白桃．柳橙", en: "Red Wine · Cassis · White Peach · Orange", th: "ไวน์แดง · แบล็กเคอร์แรนท์ · พีชขาว · ส้ม" }, badge: { zh: "招牌", en: "SIGNATURE", th: "แนะนำ" }, soldOut: false },
+          { name: { zh: "玄 NORI", en: "NORI", th: "เสวียน (NORI)" }, price: "$420", desc: { zh: "威士忌．玄米．爆米花．黑麥", en: "Whisky · Genmai · Popcorn · Rye", th: "วิสกี้ · ข้าวคั่วเก็นไม · ป๊อปคอร์น · ข้าวไรย์" }, soldOut: false },
+          { name: { zh: "凜 FROST", en: "FROST", th: "หลิน (FROST)" }, price: "$360", desc: { zh: "琴酒．茉莉．葡萄柚．檸檬", en: "Gin · Jasmine · Grapefruit · Lemon", th: "จิน · ดอกมะลิ · เกรปฟรุต · เลมอน" }, soldOut: false },
+          { name: { zh: "曜 RADIANCE", en: "RADIANCE", th: "เหย้า (RADIANCE)" }, price: "$420", desc: { zh: "朗姆酒．百香果．鳳梨．椰子", en: "Rum · Passion Fruit · Pineapple · Coconut", th: "รัม · เสาวรส · สับปะรด · มะพร้าว" }, soldOut: false },
+          { name: { zh: "清 PURE", en: "PURE", th: "ชิง (PURE)" }, price: "$360", desc: { zh: "琴酒．茉莉．蘋果．通寧", en: "Gin · Jasmine · Apple · Tonic", th: "จิน · ดอกมะลิ · แอปเปิ้ล · โทนิค" }, soldOut: false },
+          { name: { zh: "蝕 ECLIPSE", en: "ECLIPSE", th: "สือ (ECLIPSE)" }, price: "$420", desc: { zh: "伏特加．冷萃咖啡．葡萄柚", en: "Vodka · Cold Brew Coffee · Grapefruit", th: "วอดก้า · กาแฟสกัดเย็น · เกรปฟรุต" }, soldOut: false }
+        ]
+      },
+      {
+        id: "classic",
+        tab: { zh: "經典調酒", en: "Classic", th: "คลาสสิก" },
+        titleEn: "CLASSIC",
+        titleLocal: { zh: "經典調酒", en: "CLASSIC COCKTAILS", th: "ค็อกเทลคลาสสิก" },
+        type: "menu",
+        items: [
+          { name: { zh: "琴湯尼", en: "Gin Tonic", th: "จินโทนิค" }, en: "GIN TONIC", price: "$350" },
+          { name: { zh: "琴費士", en: "Gin Fizz", th: "จินฟิซ" }, en: "GIN FIZZ", price: "$350" },
+          { name: { zh: "伏特加萊姆", en: "Vodka Lime", th: "วอดก้าไลม์" }, en: "VODKA LIME", price: "$350" },
+          { name: { zh: "高球", en: "High Ball", th: "ไฮบอล" }, en: "HIGH BALL", price: "$350" },
+          { name: { zh: "老式雞尾酒", en: "Old Fashioned", th: "โอลด์แฟชั่น" }, en: "OLD FASHIONED", price: "$350" },
+          { name: { zh: "龍舌蘭日出", en: "Tequila Sunrise", th: "เตกีล่าซันไรส์" }, en: "TEQUILA SUNRISE", price: "$350" },
+          { name: { zh: "長島冰茶", en: "Long Island Iced Tea", th: "ลองไอส์แลนด์ไอซ์ที" }, en: "LONG ISLAND", price: "$350" },
+          { name: { zh: "環遊世界", en: "Around the World", th: "อะราวด์เดอะเวิลด์" }, en: "AROUND THE WORLD", price: "$350" },
+          { name: { zh: "加州之戀", en: "California Punch", th: "แคลิฟอร์เนียพั้นช์" }, en: "CALIFORNIA PUNCH", price: "$350" },
+          { name: { zh: "野格炸彈", en: "Jäger Bomb", th: "เยเกอร์บอมบ์" }, en: "JÄGER BOMB", price: "$350" },
+          { name: { zh: "伏特加紅牛", en: "Vodka Red Bull", th: "วอดก้าเรดบูล" }, en: "VODKA REDBULL", price: "$350" }
+        ]
+      },
+      {
+        id: "champagne",
+        tab: { zh: "香檳", en: "Champagne", th: "แชมเปญ" },
+        titleEn: "CHAMPAGNE",
+        titleLocal: { zh: "香檳", en: "SPARKLING & CHAMPAGNE", th: "แชมเปญ" },
+        note: { zh: "香檳開瓶附柳橙汁一壺", en: "Complimentary pitcher of orange juice with champagne bottle", th: "เปิดแชมเปญรับฟรีน้ำส้ม 1 เหยือก" },
+        type: "menu",
+        items: [
+          { name: { zh: "法國酩悅香檳", en: "Moët & Chandon", th: "โมเอ็ต แอนด์ ชองดอง" }, en: "MOËT", price: "$3,500" },
+          { name: { zh: "法國酩悅香檳 × 3", en: "Moët & Chandon × 3", th: "โมเอ็ต แอนด์ ชองดอง × 3" }, en: "MOËT × 3", price: "$10,000" },
+          { name: { zh: "法國酩悅香檳 × 6", en: "Moët & Chandon × 6", th: "โมเอ็ต แอนด์ ชองดอง × 6" }, en: "MOËT × 6", price: "$18,000" },
+          { name: { zh: "香檳王", en: "Dom Pérignon", th: "ดอม เปรีญง" }, en: "DOM PÉRIGNON", price: "$15,800" },
+          { name: { zh: "黑桃", en: "Armand de Brignac (Ace of Spades)", th: "อาร์มองด์ เดอ บริญญัค" }, en: "ACE", price: "$16,800" }
+        ]
+      },
+      {
+        id: "whisky",
+        tab: { zh: "威士忌", en: "Whisky", th: "วิสกี้" },
+        titleEn: "WHISKY",
+        titleLocal: { zh: "威士忌", en: "SINGLE MALT SCOTCH WHISKY", th: "วิสกี้" },
+        note: { zh: "威士忌開瓶附 FIJI Water 六瓶", en: "Complimentary 6 bottles of FIJI Water with every bottle", th: "แถม FIJI Water 6 ขวดเมื่อเปิดขวดวิสกี้ทุกขวด" },
+        type: "menu",
+        items: [
+          { name: { zh: "大摩 12 年", en: "The Dalmore 12 YO", th: "ดัลมอร์ 12 ปี" }, en: "DALMORE 12", price: "$400 / $4,000" },
+          { name: { zh: "大摩 15 年", en: "The Dalmore 15 YO", th: "ดัลมอร์ 15 ปี" }, en: "DALMORE 15", price: "$6,800" },
+          { name: { zh: "大摩 18 年", en: "The Dalmore 18 YO", th: "ดัลมอร์ 18 ปี" }, en: "DALMORE 18", price: "$14,800" },
+          { name: { zh: "慕赫 12 年", en: "Mortlach 12 YO", th: "มอร์ทแลค 12 ปี" }, en: "MORTLACH 12", price: "$400 / $4,000" },
+          { name: { zh: "慕赫 16 年", en: "Mortlach 16 YO", th: "มอร์ทแลค 16 ปี" }, en: "MORTLACH 16", price: "$5,600" },
+          { name: { zh: "慕赫 18 年", en: "Mortlach 18 YO", th: "มอร์ทแลค 18 ปี" }, en: "MORTLACH 18", price: "$13,200" },
+          { name: { zh: "百富 12 年", en: "The Balvenie 12 YO", th: "บัลเวนี 12 ปี" }, en: "BALVENIE 12", price: "$400 / $4,000" },
+          { name: { zh: "百富 16 年", en: "The Balvenie 16 YO", th: "บัลเวนี 16 ปี" }, en: "BALVENIE 16", price: "$7,500" },
+          { name: { zh: "百富 21 年", en: "The Balvenie 21 YO", th: "บัลเวนี 21 ปี" }, en: "BALVENIE 21", price: "$12,500" },
+          { name: { zh: "麥卡倫 12 年", en: "The Macallan 12 YO", th: "แมคคัลแลน 12 ปี" }, en: "MACALLAN 12", price: "$5,500" },
+          { name: { zh: "麥卡倫 15 年", en: "The Macallan 15 YO", th: "แมคคัลแลน 15 ปี" }, en: "MACALLAN 15", price: "$9,600" }
+        ]
+      },
+      {
+        id: "gin-tequila",
+        tab: { zh: "琴酒＆龍舌蘭", en: "Gin & Tequila", th: "จิน & เตกีล่า" },
+        titleEn: "GIN & TEQUILA",
+        titleLocal: { zh: "琴酒與龍舌蘭", en: "PREMIUM GIN & AGAVE", th: "จินและเตกีล่า" },
+        type: "menu",
+        groups: [
+          {
+            subTitle: { zh: "GIN 琴酒", en: "GIN", th: "GIN จิน" },
+            note: { zh: "開瓶附氣泡水或通寧水六罐", en: "Complimentary 6 cans of soda or tonic water", th: "เปิดขวดรับฟรีโซดาหรือโทนิค 6 กระป๋อง" },
+            items: [
+              { name: { zh: "亨利爵士", en: "Hendrick's Gin", th: "เฮนดริกส์" }, en: "HENDRICK'S", price: "$3,500" },
+              { name: { zh: "坦奎立 10", en: "Tanqueray No. Ten", th: "แทนเคอเรย์ เทน" }, en: "TANQUERAY 10", price: "$3,800" }
+            ]
+          },
+          {
+            subTitle: { zh: "TEQUILA 龍舌蘭", en: "TEQUILA", th: "TEQUILA เตกีล่า" },
+            note: { zh: "開瓶附柳橙汁一壺，提供檸檬角", en: "Complimentary pitcher of orange juice & lime wedges", th: "เปิดขวดรับฟรีน้ำส้ม 1 เหยือก พร้อมมะนาวหั่นเสี้ยว" },
+            items: [
+              { name: { zh: "DON JULIO BLANCO", en: "Don Julio Blanco", th: "DON JULIO BLANCO" }, price: "$3,600" },
+              { name: { zh: "DON JULIO REPOSADO", en: "Don Julio Reposado", th: "DON JULIO REPOSADO" }, price: "$4,200" },
+              { name: { zh: "DON JULIO AÑEJO", en: "Don Julio Añejo", th: "DON JULIO AÑEJO" }, price: "$4,600" },
+              { name: { zh: "DON JULIO 1942", en: "Don Julio 1942", th: "DON JULIO 1942" }, price: "$10,000" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "spirits-shot",
+        tab: { zh: "烈酒＆SHOT", en: "Spirits & Shot", th: "เหล้า & ช็อต" },
+        titleEn: "SPIRITS & SHOT",
+        titleLocal: { zh: "烈酒與派對 SHOT", en: "BOTTLE SERVICE & SHOTS", th: "เหล้าและช็อต" },
+        type: "menu",
+        groups: [
+          {
+            subTitle: { zh: "VODKA 伏特加", en: "VODKA", th: "VODKA วอดก้า" },
+            items: [
+              {
+                name: { zh: "雪樹伏特加", en: "Belvedere Vodka", th: "เบลเวเดียร์ วอดก้า" },
+                en: "BELVEDERE",
+                price: "$3,000",
+                desc: { zh: "開瓶附柳橙汁一壺或雪碧六罐", en: "Complimentary pitcher of orange juice or 6 cans of Sprite", th: "เปิดขวดรับฟรีน้ำส้ม 1 เหยือก หรือสไปรท์ 6 กระป๋อง" }
+              }
+            ]
+          },
+          {
+            subTitle: { zh: "BRANDY 白蘭地", en: "BRANDY / COGNAC", th: "BRANDY บรั่นดี" },
+            items: [
+              {
+                name: { zh: "軒尼詩", en: "Hennessy V.S.O.P", th: "เฮนเนสซี่" },
+                en: "HENNESSY V.S.O.P",
+                price: "$350 / $3,600",
+                desc: { zh: "開瓶附 FIJI Water 六瓶", en: "Complimentary 6 bottles of FIJI Water with bottle", th: "แถม FIJI Water 6 ขวดเมื่อเปิดขวด" }
+              },
+              {
+                name: { zh: "軒尼詩 X.O", en: "Hennessy X.O", th: "เฮนเนสซี่ X.O" },
+                en: "HENNESSY X.O",
+                price: "$11,800",
+                desc: { zh: "開瓶附 FIJI Water 六瓶", en: "Complimentary 6 bottles of FIJI Water with bottle", th: "แถม FIJI Water 6 ขวดเมื่อเปิดขวด" }
+              }
+            ]
+          },
+          {
+            subTitle: { zh: "LIQUEUR 利口酒", en: "LIQUEUR", th: "LIQUEUR ลิเคียวร์" },
+            items: [
+              {
+                name: { zh: "野格", en: "Jägermeister", th: "เยเกอร์ไมส์เตอร์" },
+                en: "JÄGERMEISTER",
+                price: "$3,600",
+                desc: { zh: "開瓶附紅牛六罐", en: "Complimentary 6 cans of Red Bull", th: "เปิดขวดรับฟรีเรดบูล 6 กระป๋อง" }
+              }
+            ]
+          },
+          {
+            subTitle: { zh: "SHOT", en: "PARTY SHOTS", th: "SHOT ช็อต" },
+            note: { zh: "龍舌蘭 / 琴酒 / 伏特加特調 / HAZE特調 / 買醉SHOT", en: "Tequila / Gin / Vodka Mix / HAZE Special / Drunk Shot", th: "เตกีล่า / จิน / วอดก้ามิกซ์ / HAZE ซิกเนเจอร์ / ช็อตเมา" },
+            items: [
+              { name: { zh: "純 SHOT × 6", en: "Shot Tray × 6", th: "ช็อต × 6" }, price: "$800" },
+              { name: { zh: "純 SHOT × 12", en: "Shot Tray × 12", th: "ช็อต × 12" }, price: "$1,500" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "drink-beer",
+        tab: { zh: "軟飲＆啤酒", en: "Drinks & Beer", th: "เครื่องดื่ม & เบียร์" },
+        titleEn: "DRINK & BEER",
+        titleLocal: { zh: "軟性飲料與啤酒", en: "SOFT DRINKS & BEERS", th: "เครื่องดื่มและเบียร์" },
+        type: "menu",
+        groups: [
+          {
+            subTitle: { zh: "SOFT DRINK 軟性飲料", en: "SOFT DRINKS", th: "SOFT DRINK เครื่องดื่มไม่มีแอลกอฮอล์" },
+            items: [
+              { name: { zh: "柳橙汁", en: "Orange Juice", th: "น้ำส้ม" }, en: "ORANGE JUICE", price: "$150 | $800" },
+              { name: { zh: "蘋果汁", en: "Apple Juice", th: "น้ำแอปเปิ้ล" }, en: "APPLE JUICE", price: "$150 | $800" },
+              { name: { zh: "蔓越莓汁", en: "Cranberry Juice", th: "น้ำแครนเบอร์รี" }, en: "CRANBERRY JUICE", price: "$150 | $800" },
+              { name: { zh: "可樂", en: "Cola", th: "โค้ก" }, en: "COLA", price: "$150" },
+              { name: { zh: "雪碧", en: "Sprite", th: "สไปรท์" }, en: "SPRITE", price: "$150" },
+              { name: { zh: "氣泡水", en: "Sparkling Water", th: "น้ำแร่โซดา" }, en: "SPARKLING WATER", price: "$150" },
+              { name: { zh: "斐濟水", en: "FIJI Water", th: "น้ำแร่ฟิจิ (FIJI Water)" }, en: "FIJI WATER", price: "$100" },
+              { name: { zh: "紅牛", en: "Red Bull", th: "เรดบูล" }, en: "RED BULL", price: "$150 | $800" }
+            ]
+          },
+          {
+            subTitle: { zh: "BEER 啤酒", en: "BEER", th: "BEER เบียร์" },
+            items: [
+              { name: { zh: "百威", en: "Budweiser", th: "บัดไวเซอร์" }, en: "BUDWEISER", price: "$180 | $900" },
+              { name: { zh: "18天生啤酒", en: "Taiwan Beer 18 Days Draft", th: "เบียร์สด 18 วัน (Taiwan Beer 18 Days)" }, price: "$200 | $1,000" },
+              { name: { zh: "海尼根 星銀", en: "Heineken Silver", th: "ไฮเนเก้น ซิลเวอร์" }, en: "HEINEKEN SILVER", price: "$200 | $1,000" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "food",
+        tab: { zh: "炸物小點", en: "Food", th: "ของทอด" },
+        titleEn: "FOOD",
+        titleLocal: { zh: "炸物小點", en: "BAR BITES & PIZZA", th: "ของทอดและของทานเล่น" },
+        type: "menu",
+        items: [
+          { name: { zh: "薯條", en: "French Fries", th: "เฟรนช์ฟรายส์" }, en: "FRIES", price: "$220" },
+          { name: { zh: "雞塊", en: "Chicken Nuggets", th: "นักเก็ตไก่" }, en: "CHICKEN NUGGETS", price: "$220" },
+          { name: { zh: "雞米花", en: "Popcorn Chicken", th: "ไก่ป๊อป" }, en: "POPCORN CHICKEN", price: "$220" },
+          { name: { zh: "洋蔥圈", en: "Onion Rings", th: "หอมทอด" }, en: "ONION RINGS", price: "$220" },
+          { name: { zh: "魷米花", en: "Squid Popcorn", th: "ปลาหมึกป๊อป" }, en: "SQUID POPCORN", price: "$220" },
+          { name: { zh: "檸檬二節翅", en: "Lemon Chicken Wings", th: "ปีกไก่ทอดเลมอน" }, en: "CHICKEN WINGS", price: "$220" },
+          { name: { zh: "起司牛肉捲", en: "Cheese Beef Roll", th: "เนื้ออบชีสโรล" }, en: "BEEF ROLL", price: "$220" },
+          { name: { zh: "炸物拼盤", en: "Fried Platter (Choose 3)", th: "ชุดรวมของทอด (เลือกได้ 3 อย่าง)" }, en: "CHOOSE THREE", price: "$500" },
+          { name: { zh: "HAZE PIZZA", en: "HAZE Signature Pizza", th: "HAZE PIZZA" }, price: "$400" }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       畫面渲染邏輯 (RENDER ENGINE)
+       ========================================================================= */
+    function getText(val) {
+      if (val && typeof val === "object") {
+        return val[CURRENT_LANG] ?? val.zh ?? "";
+      }
+      return val ?? "";
+    }
+
+    function applyStaticUI() {
+      const ui = UI_TEXT[CURRENT_LANG];
+      document.documentElement.lang = ui.htmlLang;
+      document.title = ui.pageTitle;
+      document.body.classList.toggle("lang-th", CURRENT_LANG === "th");
+      document.body.classList.toggle("lang-en", CURRENT_LANG === "en");
+
+      document.getElementById("header-subtitle").textContent = ui.headerSubtitle;
+      document.getElementById("header-instruction").textContent = ui.headerInstruction;
+      document.getElementById("category-nav-wrapper").setAttribute("aria-label", ui.navAriaLabel);
+      document.getElementById("footer-warning").textContent = ui.footerWarning;
+      const topBtn = document.getElementById("back-to-top-btn");
+      if (topBtn) topBtn.setAttribute("aria-label", ui.backToTop);
+
+      // Toggle Xmas decorations
+      document.querySelectorAll(".xmas-deco").forEach(el => {
+        el.style.display = SHOW_XMAS ? "" : "none";
+      });
+
+      renderPromo();
+    }
+
+    function renderPromo() {
+      const banner = document.getElementById("promo-banner");
+      const badgeEl = document.getElementById("promo-badge");
+      const textEl = document.getElementById("promo-text");
+      const ui = UI_TEXT[CURRENT_LANG];
+
+      if (SHOW_PROMO && ui.promoText.trim()) {
+        badgeEl.textContent = ui.promoBadge;
+        textEl.textContent = ui.promoText;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function initSnow() {
+      if (!SHOW_SNOW) return;
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let flakes = [];
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      function createFlakes() {
+        const count = Math.min(72, Math.floor((width * height) / 13500));
+        flakes = Array.from({ length: count }, () => {
+          const rnd = Math.random();
+          let color = "255, 255, 255"; // Snow white
+          if (rnd < 0.22) color = "255, 180, 192"; // Neon rose tint
+          else if (SHOW_XMAS && rnd < 0.36) color = "252, 211, 77"; // Warm Xmas gold
+          return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.2 + 0.8,
+            speedY: Math.random() * 0.65 + 0.28,
+            swayAmp: Math.random() * 0.6 + 0.2,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: Math.random() * 0.015 + 0.008,
+            alpha: Math.random() * 0.45 + 0.22,
+            color
+          };
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          f.swayPhase += f.swaySpeed;
+          f.y += f.speedY;
+          f.x += Math.sin(f.swayPhase) * f.swayAmp;
+
+          if (f.y > height + 6) {
+            f.y = -6;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 6) f.x = -6;
+          if (f.x < -6) f.x = width + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${f.color}, ${f.alpha})`;
+          ctx.shadowBlur = 7;
+          ctx.shadowColor = `rgba(${f.color}, ${Math.min(0.65, f.alpha + 0.12)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      createFlakes();
+      window.addEventListener("resize", () => {
+        resize();
+        createFlakes();
+      });
+      requestAnimationFrame(draw);
+    }
+
+    function createItemCard(item) {
+      const isSoldOut = Boolean(item.soldOut);
+      const ui = UI_TEXT[CURRENT_LANG];
+      const itemName = getText(item.name);
+      const itemDesc = getText(item.desc);
+      const badgeText = getText(item.badge);
+
+      const badgeHtml = badgeText
+        ? `<span class="ml-2 inline-block rounded border border-haze-red/70 bg-haze-red/20 px-1.5 py-0.5 font-tech text-[10px] font-bold tracking-wider text-haze-red shadow-[0_0_8px_rgba(255,30,56,0.35)]">${badgeText}</span>`
+        : "";
+      const soldOutBadge = isSoldOut
+        ? `<span class="ml-2 inline-block rounded bg-zinc-700/80 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">${ui.soldOut}</span>`
+        : "";
+
+      const showSubEn = item.en && CURRENT_LANG !== "en";
+      const enHtml = showSubEn
+        ? `<span class="ml-1.5 font-tech text-xs font-medium tracking-wider text-zinc-400">${item.en}</span>`
+        : "";
+      const descHtml = itemDesc
+        ? `<p class="mt-1.5 text-xs leading-relaxed text-zinc-400">${itemDesc}</p>`
+        : "";
+
+      return `
+        <div class="glass-card rounded-xl p-4 ${isSoldOut ? 'opacity-50' : ''}">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center">
+                <h3 class="text-[15px] font-bold tracking-wide text-white ${isSoldOut ? 'line-through' : ''}">
+                  ${itemName}
+                </h3>
+                ${enHtml}
+                ${badgeHtml}
+                ${soldOutBadge}
+              </div>
+              ${descHtml}
+            </div>
+            <div class="shrink-0 text-right font-tech text-[15px] font-bold tracking-wider text-haze-red">
+              ${item.price}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let scrollObserver = null;
+
+    function renderMenu() {
+      const navContainer = document.getElementById("category-nav");
+      const menuContainer = document.getElementById("menu-container");
+
+      navContainer.innerHTML = "";
+      menuContainer.innerHTML = "";
+
+      MENU_DATA.filter(section => !section.hidden).forEach((section, index) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.dataset.target = section.id;
+        pill.className = `nav-pill shrink-0 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 font-tech text-xs font-semibold tracking-wider text-zinc-300 transition active:scale-95 ${index === 0 ? "active" : ""}`;
+        pill.textContent = getText(section.tab);
+        pill.addEventListener("click", () => {
+          const targetEl = document.getElementById(section.id);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          setActivePill(section.id);
+        });
+        navContainer.appendChild(pill);
+
+        const sectionEl = document.createElement("section");
+        sectionEl.id = section.id;
+
+        const sectionHeader = `
+          <div class="mb-4 flex items-end justify-between border-b border-haze-red/30 pb-2">
+            <div>
+              <h2 class="font-display text-xl font-bold tracking-[0.14em] text-white sm:text-2xl">
+                ${section.titleEn}
+              </h2>
+              <p class="mt-0.5 text-xs font-medium tracking-widest text-haze-red">
+                ${getText(section.titleLocal)}
+              </p>
+            </div>
+            <span class="h-2 w-2 rotate-45 bg-haze-red shadow-[0_0_8px_#ff1e38]"></span>
+          </div>
+        `;
+
+        const noteText = getText(section.note);
+        const sectionNote = noteText
+          ? `<div class="mb-3 inline-flex items-center gap-1.5 rounded-lg border border-haze-red/30 bg-haze-red/10 px-3 py-1.5 text-xs text-zinc-200">
+               <span class="text-haze-red">★</span>
+               <span>${noteText}</span>
+             </div>`
+          : "";
+
+        let bodyHtml = "";
+
+        if (section.type === "notice") {
+          bodyHtml = `<div class="space-y-3">` + section.items.map(item => {
+            if (item.bullets) {
+              return `
+                <div class="glass-card rounded-xl border-l-2 border-l-haze-red p-4">
+                  <h3 class="mb-2.5 font-tech text-sm font-bold tracking-wider text-haze-red">${getText(item.title)}</h3>
+                  <ul class="space-y-2">
+                    ${item.bullets.map(b => `
+                      <li class="text-xs leading-relaxed sm:text-sm">
+                        <span class="font-medium text-white">• ${getText(b)}</span>
+                      </li>
+                    `).join("")}
+                  </ul>
+                </div>
+              `;
+            }
+            return `
+              <div class="glass-card rounded-xl border-l-2 border-l-haze-red p-4">
+                <h3 class="mb-1.5 font-tech text-sm font-bold tracking-wider text-haze-red">${getText(item.title)}</h3>
+                <p class="text-xs leading-relaxed text-zinc-200 sm:text-sm">${getText(item.text)}</p>
+              </div>
+            `;
+          }).join("") + `</div>`;
+        } else if (section.groups) {
+          bodyHtml = `<div class="space-y-6">` + section.groups.map(group => {
+            const groupNote = getText(group.note);
+            return `
+              <div>
+                <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-tech text-sm font-bold tracking-[0.14em] text-zinc-100 border-l-2 border-haze-red pl-2.5">
+                    ${getText(group.subTitle)}
+                  </h3>
+                  ${groupNote ? `<span class="text-[11px] text-haze-red/90">★ ${groupNote}</span>` : ""}
+                </div>
+                <div class="grid grid-cols-1 gap-2.5">
+                  ${group.items.filter(item => !item.hidden).map(createItemCard).join("")}
+                </div>
+              </div>
+            `;
+          }).join("") + `</div>`;
+        } else {
+          bodyHtml = `<div class="grid grid-cols-1 gap-2.5">` + section.items.filter(item => !item.hidden).map(createItemCard).join("") + `</div>`;
+        }
+
+        sectionEl.innerHTML = sectionHeader + sectionNote + bodyHtml;
+        menuContainer.appendChild(sectionEl);
+      });
+
+      initScrollSpy();
+    }
+
+    function setActivePill(id) {
+      const pills = document.querySelectorAll(".nav-pill");
+      pills.forEach(pill => {
+        if (pill.dataset.target === id) {
+          pill.classList.add("active");
+        } else {
+          pill.classList.remove("active");
+        }
+      });
+    }
+
+    function initScrollSpy() {
+      if (scrollObserver) scrollObserver.disconnect();
+      const sections = document.querySelectorAll("main section[id]");
+      scrollObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              setActivePill(entry.target.id);
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+      );
+      sections.forEach(sec => scrollObserver.observe(sec));
+    }
+
+    function initLangSwitcher() {
+      const switcher = document.getElementById("lang-switcher");
+      if (!switcher) return;
+      switcher.value = CURRENT_LANG;
+      switcher.addEventListener("change", (e) => {
+        CURRENT_LANG = e.target.value;
+        applyStaticUI();
+        renderMenu();
+      });
+    }
+
+    function initBackToTop() {
+      const btn = document.getElementById("back-to-top-btn");
+      if (!btn) return;
+
+      const toggleVisibility = () => {
+        if (window.scrollY > 300) {
+          btn.classList.remove("opacity-0", "pointer-events-none", "translate-y-3");
+          btn.classList.add("opacity-100", "pointer-events-auto", "translate-y-0");
+        } else {
+          btn.classList.add("opacity-0", "pointer-events-none", "translate-y-3");
+          btn.classList.remove("opacity-100", "pointer-events-auto", "translate-y-0");
+        }
+      };
+
+      window.addEventListener("scroll", toggleVisibility, { passive: true });
+      btn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      toggleVisibility();
+    }
+
+
+    const SUPABASE_URL = "https://zgplnntlwvrylsmuknmn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0y55tAkADHyQFJccDHbdFQ_XHz5WM5o";
+    async function loadRemoteMenu() {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 4000);
+        const res = await fetch(SUPABASE_URL + "/rest/v1/menu_document?id=eq.1&select=data", {
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const rows = await res.json();
+        const doc = rows && rows[0] && rows[0].data;
+        if (!doc || !Array.isArray(doc.menuData)) return;
+        MENU_DATA = doc.menuData;
+        if (doc.uiText) UI_TEXT = doc.uiText;
+        if (typeof doc.showPromo === "boolean") SHOW_PROMO = doc.showPromo;
+        if (typeof doc.showSnow === "boolean") SHOW_SNOW = doc.showSnow;
+        if (typeof doc.showXmas === "boolean") SHOW_XMAS = doc.showXmas;
+      } catch (e) { /* fallback to embedded menu */ }
+    }
+    window.addEventListener("DOMContentLoaded", async () => {
+      await loadRemoteMenu();
+      initLangSwitcher();
+      applyStaticUI();
+      initSnow();
+      renderMenu();
+      initBackToTop();
+    });
+  </script>
+
+  <script>
+  (function(){
+    const cv = document.getElementById("smoke-canvas");
+    if(!cv) return;
+    const ctx = cv.getContext("2d");
+    let W, H, parts = [];
+    function resize(){
+      const r = cv.getBoundingClientRect();
+      W = cv.width = Math.max(200, r.width);
+      H = cv.height = Math.max(100, r.height);
+    }
+    resize(); addEventListener("resize", resize);
+    function spawn(){
+      return { x: W*0.15 + Math.random()*W*0.7, y: H*0.75 + Math.random()*H*0.2,
+        r: 18 + Math.random()*36, vx: (Math.random()-0.5)*0.25, vy: -(0.18 + Math.random()*0.35),
+        life: 0, max: 260 + Math.random()*220, red: Math.random() < 0.55 };
+    }
+    for(let i=0;i<42;i++){ const p = spawn(); p.life = Math.random()*p.max; p.y -= Math.random()*H*0.55; parts.push(p); }
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      ctx.globalCompositeOperation = "lighter";
+      for(let i=0;i<parts.length;i++){
+        const p = parts[i];
+        p.life++; p.x += p.vx + Math.sin((p.life+p.r)*0.012)*0.22; p.y += p.vy; p.r += 0.12;
+        const t = p.life / p.max;
+        const a = Math.sin(Math.min(t,1)*Math.PI) * 0.13;
+        const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+        if(p.red){ g.addColorStop(0,"rgba(255,40,60,"+a+")"); g.addColorStop(1,"rgba(255,40,60,0)"); }
+        else { g.addColorStop(0,"rgba(190,190,205,"+(a*0.8)+")"); g.addColorStop(1,"rgba(190,190,205,0)"); }
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+        if(p.life >= p.max || p.y < -p.r) parts[i] = spawn();
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+  </script>
+</body>
+</html>
